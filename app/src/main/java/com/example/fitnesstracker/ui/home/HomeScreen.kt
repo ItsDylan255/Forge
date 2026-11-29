@@ -158,6 +158,13 @@ fun HomeScreen(
             }
         }
 
+        if (phaseOverview.isOn) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(text = tr("PHASE", "PHASE"), color = SecondaryText, fontSize = 12.sp, letterSpacing = 1.5.sp)
+                PhaseStatusCard(overview = phaseOverview, onClick = { onNavigate("weight") })
+            }
+        }
+
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text = tr("HEUTE", "TODAY"), color = SecondaryText, fontSize = 12.sp, letterSpacing = 1.5.sp)
 
@@ -186,13 +193,6 @@ fun HomeScreen(
                 progress = weightRight,
                 onClick = { onNavigate("weight") }
             )
-        }
-
-        if (phaseOverview.isOn) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(text = tr("PHASE", "PHASE"), color = SecondaryText, fontSize = 12.sp, letterSpacing = 1.5.sp)
-                PhaseStatusCard(overview = phaseOverview, onClick = { onNavigate("weight") })
-            }
         }
 
         // Nur sichtbar, wenn in den Einstellungen ein Rhythmus für Fortschrittsfotos gewählt ist

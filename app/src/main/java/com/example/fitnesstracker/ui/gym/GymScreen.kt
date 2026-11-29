@@ -34,6 +34,9 @@ import com.example.fitnesstracker.data.local.GymRoutine
 import com.example.fitnesstracker.data.local.GymRoutineExercise
 import com.example.fitnesstracker.data.local.GymSession
 import com.example.fitnesstracker.domain.gym.GymFormat
+import com.example.fitnesstracker.domain.gym.ExerciseKind
+import com.example.fitnesstracker.data.local.ActivePlanPreferences
+import androidx.compose.ui.platform.LocalContext
 import com.example.fitnesstracker.domain.gym.RoutinePlans
 import com.example.fitnesstracker.domain.gym.toData
 import com.example.fitnesstracker.i18n.tr
@@ -299,23 +302,64 @@ private fun RoutinesTab(
         EmptyHint(tr("Noch keine Routine. Lege zuerst unter „Übungen“ deine Übungen an und erstelle danach deine erste Routine, zum Beispiel „Push Day“.", "No routines yet. First create your exercises under “Exercises”, then build your first routine, for example “Push Day”."))
     }
 
-    groups.forEach { group ->
+    val context = LocalContext.current
+    val activePlanId by ActivePlanPreferences.flow(context).collectAsStateWithLifecycle()
+    // Aktiver Plan steht offen oben, alle anderen Pläne zugeklappt darunter. Ohne aktiven Plan ist alles offen.
+    val activeGroup = groups.firstOrNull { it.plan != null && it.plan.id == activePlanId }
+    val ordered = if (activeGroup == null) groups else listOf(activeGroup) + groups.filter { it !== activeGroup }
+    var expandedIds by rememberSaveable { mutableStateOf(listOf<Long>()) }
+    var otherLabelShown = false
+
+    fun planMenu(plan: GymPlan, isActive: Boolean) = listOf(
+        if (isActive) MenuAction(tr("Nicht mehr aktiv", "No longer active")) { ActivePlanPreferences.set(context, null) }
+        else MenuAction(tr("Als aktiven Plan festlegen", "Set as active plan")) { ActivePlanPreferences.set(context, plan.id) },
+        MenuAction(tr("Routine hinzufügen", "Add routine")) { onNavigate("newin:${plan.id}") },
+        MenuAction(tr("Umbenennen", "Rename")) { renamePlan = plan },
+        MenuAction(tr("Duplizieren", "Duplicate")) { duplicatePlan = plan },
+        MenuAction(tr("Plan archivieren", "Archive plan")) { viewModel.setPlanArchived(plan.id, archived = true) },
+        MenuAction(tr("Plan löschen", "Delete plan"), destructive = true) { deletePlan = plan }
+    )
+
+    ordered.forEach { group ->
         val plan = group.plan?.let { ref -> plans.firstOrNull { it.id == ref.id } }
+        val isActive = group === activeGroup
+
+        if (activeGroup != null && !isActive && plan != null) {
+            if (!otherLabelShown) {
+                GroupLabel(tr("Weitere Pläne", "Other plans"))
+                otherLabelShown = true
+            }
+            val expanded = plan.id in expandedIds
+            CollapsedPlanCard(
+                name = plan.name,
+                routines = group.routines.map { routine ->
+                    val items = itemsByRoutine[routine.id].orEmpty().sortedBy { it.position }
+                    routine.name to items.map { item ->
+                        val exercise = exercises.firstOrNull { it.id == item.exerciseId }
+                        val kind = ExerciseKind.fromCode(exercise?.kind ?: 0)
+                        (exercise?.name ?: tr("Übung", "Exercise")) to GymFormat.plan(kind, item.plannedSets, item.repsMin, item.repsMax)
+                    }
+                },
+                expanded = expanded,
+                onToggle = { expandedIds = if (expanded) expandedIds - plan.id else expandedIds + plan.id },
+                menu = planMenu(plan, isActive = false)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            return@forEach
+        }
 
         Row(verticalAlignment = Alignment.Bottom) {
             Box(modifier = Modifier.weight(1f)) {
-                GroupLabel(plan?.name ?: if (groups.size == 1) tr("Routinen", "Routines") else tr("Ohne Plan", "No plan"))
+                GroupLabel(
+                    when {
+                        plan == null -> if (groups.size == 1) tr("Routinen", "Routines") else tr("Ohne Plan", "No plan")
+                        isActive -> tr("${plan.name} · aktiv", "${plan.name} · active")
+                        else -> plan.name
+                    }
+                )
             }
             if (plan != null) {
-                OverflowMenu(
-                    listOf(
-                        MenuAction(tr("Routine hinzufügen", "Add routine")) { onNavigate("newin:${plan.id}") },
-                        MenuAction(tr("Umbenennen", "Rename")) { renamePlan = plan },
-                        MenuAction(tr("Duplizieren", "Duplicate")) { duplicatePlan = plan },
-                        MenuAction(tr("Plan archivieren", "Archive plan")) { viewModel.setPlanArchived(plan.id, archived = true) },
-                        MenuAction(tr("Plan löschen", "Delete plan"), destructive = true) { deletePlan = plan }
-                    )
-                )
+                OverflowMenu(planMenu(plan, isActive))
             }
         }
 
@@ -405,6 +449,53 @@ private fun RoutinesTab(
             },
             onDismiss = { deletePlan = null }
         )
+    }
+}
+
+/**
+ * Nicht aktiver Plan: nur Name und Anzahl der Tage. Antippen klappt die Tage mit ihren Übungen auf
+ * (nur zum Ansehen, ohne Starten). [routines] = Tagesname mit (Übung, Sätze × Wdh.).
+ */
+@Composable
+private fun CollapsedPlanCard(
+    name: String,
+    routines: List<Pair<String, List<Pair<String, String>>>>,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    menu: List<MenuAction>
+) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    ForgeCard(modifier = Modifier.fillMaxWidth(), onClick = onToggle) {
+        Column(modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f).padding(vertical = 6.dp)) {
+                    Text(text = name, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = tr("${routines.size} ${if (routines.size == 1) "Tag" else "Tage"}", "${routines.size} ${if (routines.size == 1) "day" else "days"}"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = muted
+                    )
+                }
+                Text(if (expanded) "▴" else "▾", color = muted, modifier = Modifier.padding(horizontal = 8.dp))
+                OverflowMenu(menu)
+            }
+            if (expanded) {
+                routines.forEach { (day, items) ->
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(text = day, style = MaterialTheme.typography.titleSmall)
+                    if (items.isEmpty()) {
+                        Text(tr("Keine Übungen", "No exercises"), style = MaterialTheme.typography.bodySmall, color = muted)
+                    }
+                    items.forEach { (exercise, plan) ->
+                        Row(modifier = Modifier.fillMaxWidth().padding(end = 12.dp, top = 2.dp)) {
+                            Text(exercise, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                            Text(plan, style = MaterialTheme.typography.bodySmall, color = muted)
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+            }
+        }
     }
 }
 

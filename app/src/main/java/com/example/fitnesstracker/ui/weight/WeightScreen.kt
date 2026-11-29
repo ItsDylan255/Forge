@@ -1,7 +1,6 @@
 package com.example.fitnesstracker.ui.weight
 
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.fitnesstracker.domain.phases.PhaseProjector
 import com.example.fitnesstracker.ui.phases.PhaseStatusCard
 import com.example.fitnesstracker.ui.phases.PhaseTimeline
 import com.example.fitnesstracker.ui.phases.PhaseViewModel
@@ -245,12 +244,6 @@ fun WeightScreen(
                 slice = chartSlice,
                 // Mit Phasen ersetzt der Phasenplan das Zielgewicht
                 targetKg = if (phasesOn) null else goal?.targetWeightKg,
-                phases = chartSlice?.let { phaseOverview.instancesBetween(it.startDay, it.endDay) } ?: emptyList(),
-                planSegments = chartSlice?.let { slice ->
-                    phaseOverview.instancesBetween(slice.startDay, slice.endDay).mapNotNull {
-                        PhaseProjector.planSegment(it, phaseOverview.measurements, todayEpochDay, phaseOverview.maxDeficitKcal)
-                    }
-                } ?: emptyList(),
                 height = chartHeight,
                 // Punkte mit Werten nur in der Wochenansicht, sonst wird es zu voll
                 showPoints = chartRange == ChartRange.WEEK,

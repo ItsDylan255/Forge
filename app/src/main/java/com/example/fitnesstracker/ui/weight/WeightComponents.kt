@@ -46,8 +46,6 @@ import com.example.fitnesstracker.domain.weight.WeightChange
 import com.example.fitnesstracker.domain.weight.WeightFormat
 import com.example.fitnesstracker.domain.weight.WeightHistoryItem
 import com.example.fitnesstracker.domain.weight.WeightChartSlice
-import com.example.fitnesstracker.domain.phases.PhaseInstance
-import com.example.fitnesstracker.domain.phases.PlanSegment
 import com.example.fitnesstracker.domain.weight.WeightMeasurement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.unit.Dp
@@ -333,9 +331,7 @@ internal fun ChartCard(
     height: Dp,
     showPoints: Boolean,
     onPointClick: (entryId: Long) -> Unit,
-    modifier: Modifier = Modifier,
-    phases: List<PhaseInstance> = emptyList(),
-    planSegments: List<PlanSegment> = emptyList()
+    modifier: Modifier = Modifier
 ) {
     ForgeCard(
         modifier = modifier
@@ -348,9 +344,7 @@ internal fun ChartCard(
                 targetKg = targetKg,
                 modifier = Modifier.fillMaxSize(),
                 showPoints = showPoints,
-                onPointClick = { onPointClick(it.id) },
-                phases = phases,
-                planSegments = planSegments
+                onPointClick = { onPointClick(it.id) }
             )
         } else {
             Box(
