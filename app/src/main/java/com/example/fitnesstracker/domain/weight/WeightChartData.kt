@@ -22,12 +22,17 @@ data class WeightChartSlice(
     val line: List<WeightMeasurement>,
     val startDay: Long,
     val endDay: Long,
-    /** Gleitender 7-Tage-Durchschnitt pro Messtag (inkl. je einem Punkt außerhalb des Fensters). */
-    val trend: List<TrendPoint> = emptyList()
+    /** Durchschnitt pro Kalenderwoche (Mo–So) für alle Wochen, die das Fenster berühren. */
+    val weeks: List<WeekAverage> = emptyList()
 )
 
-/** Ein Punkt der Durchschnittslinie. */
-data class TrendPoint(val dateEpochDay: Long, val weightKg: Double)
+/**
+ * Durchschnitt aller Messungen einer Kalenderwoche. [startDay] ist der Montag;
+ * die Strecke im Diagramm reicht von Montag bis zum Beginn des nächsten Montags.
+ */
+data class WeekAverage(val startDay: Long, val weightKg: Double) {
+    val endDay: Long get() = startDay + 7
+}
 
 object WeightChartData {
 
@@ -56,47 +61,28 @@ object WeightChartData {
         val sorted = measurements.sortedBy { it.dateEpochDay }
         if (sorted.isEmpty()) return null
 
-        val trend = movingAverage(sorted)
+        val weeks = weeklyAverages(sorted)
 
         val days = range.days ?: return WeightChartSlice(
-            sorted, sorted, sorted.first().dateEpochDay, sorted.last().dateEpochDay, trend
+            sorted, sorted, sorted.first().dateEpochDay, sorted.last().dateEpochDay, weeks
         )
         val start = endDay - days
         val visible = sorted.filter { it.dateEpochDay in start..endDay }
         val before = sorted.lastOrNull { it.dateEpochDay < start }
         val after = sorted.firstOrNull { it.dateEpochDay > endDay }
-        val trendVisible = trend.filter { it.dateEpochDay in start..endDay }
-        val trendBefore = trend.lastOrNull { it.dateEpochDay < start }
-        val trendAfter = trend.firstOrNull { it.dateEpochDay > endDay }
         return WeightChartSlice(
             visible, listOfNotNull(before) + visible + listOfNotNull(after), start, endDay,
-            listOfNotNull(trendBefore) + trendVisible + listOfNotNull(trendAfter)
+            weeks.filter { it.endDay > start && it.startDay <= endDay }
         )
     }
 
-    /** Länge des gleitenden Durchschnitts in Tagen. */
-    const val TREND_DAYS = 7
+    /** Montag der Woche, in der [epochDay] liegt (Tag 0 = Donnerstag, 1.1.1970). */
+    fun weekStart(epochDay: Long): Long = epochDay - Math.floorMod(epochDay + 3, 7L)
 
-    /**
-     * Gleitender Durchschnitt: Für jeden Messtag der Mittelwert aller Messungen der letzten
-     * [TREND_DAYS] Tage (inklusive dieses Tages). Mehrere Messungen an einem Tag zählen einzeln.
-     */
-    fun movingAverage(measurements: List<WeightMeasurement>, windowDays: Int = TREND_DAYS): List<TrendPoint> {
-        val sorted = measurements.sortedBy { it.dateEpochDay }
-        val days = sorted.map { it.dateEpochDay }.distinct()
-        var from = 0
-        var sum = 0.0
-        var to = 0
-        return days.map { day ->
-            while (to < sorted.size && sorted[to].dateEpochDay <= day) {
-                sum += sorted[to].weightKg
-                to++
-            }
-            while (sorted[from].dateEpochDay <= day - windowDays) {
-                sum -= sorted[from].weightKg
-                from++
-            }
-            TrendPoint(day, sum / (to - from))
-        }
-    }
+    /** Durchschnitt pro Kalenderwoche (Mo–So), chronologisch. Wochen ohne Messung fehlen. */
+    fun weeklyAverages(measurements: List<WeightMeasurement>): List<WeekAverage> =
+        measurements
+            .groupBy { weekStart(it.dateEpochDay) }
+            .toSortedMap()
+            .map { (monday, list) -> WeekAverage(monday, list.sumOf { it.weightKg } / list.size) }
 }
