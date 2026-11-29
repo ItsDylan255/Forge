@@ -20,6 +20,7 @@ import com.example.fitnesstracker.domain.calories.CalorieDirection
 import com.example.fitnesstracker.domain.calories.CalorieNote
 import com.example.fitnesstracker.domain.calories.CalorieTarget
 import com.example.fitnesstracker.domain.weight.WeightFormat
+import com.example.fitnesstracker.ui.phases.phaseName
 import com.example.fitnesstracker.i18n.L10n
 import com.example.fitnesstracker.i18n.tr
 import com.example.fitnesstracker.ui.weight.ForgeCard
@@ -36,7 +37,20 @@ internal fun calorieNoteText(t: CalorieTarget): String? = when (t.note) {
     CalorieNote.TOO_TIGHT -> tooTightText(t)
     CalorieNote.REACHED -> tr("Gewichtsziel erreicht: Erhaltungsbedarf.", "Weight goal reached: maintenance calories.")
     CalorieNote.MANUAL, CalorieNote.MANUAL_CAPPED -> manualText(t)
+    CalorieNote.PHASE, CalorieNote.PHASE_CAPPED -> phaseNoteText(t)
     CalorieNote.NONE -> null
+}
+
+/** Laufende Phase, z. B. „Cut · 500 kcal Defizit“. */
+private fun phaseNoteText(t: CalorieTarget): String {
+    val name = t.phase?.let { phaseName(it) } ?: tr("Phase", "Phase")
+    val detail = when (t.direction) {
+        CalorieDirection.LOSE -> tr("${kcalText(t.appliedDeltaKcal)} Defizit", "${kcalText(t.appliedDeltaKcal)} deficit")
+        CalorieDirection.GAIN -> tr("${kcalText(t.appliedDeltaKcal)} Überschuss", "${kcalText(t.appliedDeltaKcal)} surplus")
+        CalorieDirection.MAINTAIN -> tr("Erhaltungsbedarf", "maintenance calories")
+    }
+    val capped = if (t.note == CalorieNote.PHASE_CAPPED) tr(" (auf dein Maximum begrenzt)", " (capped at your maximum)") else ""
+    return "$name · $detail$capped"
 }
 
 /** Automatik aus: nennt das eingestellte Defizit bzw. Plus, ob es begrenzt wurde, und wann das Ziel erreicht wird. */

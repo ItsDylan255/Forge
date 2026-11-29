@@ -1,5 +1,11 @@
 package com.example.fitnesstracker.ui.weight
 
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.fitnesstracker.domain.phases.PhaseProjector
+import com.example.fitnesstracker.ui.phases.PhaseStatusCard
+import com.example.fitnesstracker.ui.phases.PhaseTimeline
+import com.example.fitnesstracker.ui.phases.PhaseViewModel
+
 import com.example.fitnesstracker.i18n.tr
 import com.example.fitnesstracker.ui.chart.chartPan
 import androidx.compose.foundation.layout.Arrangement
@@ -76,8 +82,11 @@ private fun checkInput(
 
 @Composable
 fun WeightScreen(
-    viewModel: WeightViewModel
+    viewModel: WeightViewModel,
+    phaseViewModel: PhaseViewModel = viewModel()
 ) {
+    val phaseOverview by phaseViewModel.overview.collectAsStateWithLifecycle()
+    val phasesOn = phaseOverview.isOn
     val entries by viewModel.entries.collectAsStateWithLifecycle()
     val goal by viewModel.goal.collectAsStateWithLifecycle()
 
@@ -196,7 +205,8 @@ fun WeightScreen(
 
             WeightTabs(
                 selected = selectedTab,
-                onSelect = { selectedTab = it }
+                onSelect = { selectedTab = it },
+                phasesOn = phasesOn
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -211,6 +221,10 @@ fun WeightScreen(
                     change30 = stats.change30Days,
                     change90 = change90Days
                 )
+            } else if (phasesOn) {
+                PhaseStatusCard(overview = phaseOverview)
+                Spacer(modifier = Modifier.height(12.dp))
+                PhaseTimeline(overview = phaseOverview)
             } else {
                 GoalGrid(
                     goal = goal,
@@ -229,7 +243,14 @@ fun WeightScreen(
 
             ChartCard(
                 slice = chartSlice,
-                targetKg = goal?.targetWeightKg,
+                // Mit Phasen ersetzt der Phasenplan das Zielgewicht
+                targetKg = if (phasesOn) null else goal?.targetWeightKg,
+                phases = chartSlice?.let { phaseOverview.instancesBetween(it.startDay, it.endDay) } ?: emptyList(),
+                planSegments = chartSlice?.let { slice ->
+                    phaseOverview.instancesBetween(slice.startDay, slice.endDay).mapNotNull {
+                        PhaseProjector.planSegment(it, phaseOverview.measurements, todayEpochDay, phaseOverview.maxDeficitKcal)
+                    }
+                } ?: emptyList(),
                 height = chartHeight,
                 // Punkte mit Werten nur in der Wochenansicht, sonst wird es zu voll
                 showPoints = chartRange == ChartRange.WEEK,

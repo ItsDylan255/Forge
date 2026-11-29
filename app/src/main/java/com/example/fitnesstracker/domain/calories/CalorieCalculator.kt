@@ -1,5 +1,8 @@
 package com.example.fitnesstracker.domain.calories
 
+import com.example.fitnesstracker.domain.phases.PhaseBlock
+import com.example.fitnesstracker.domain.phases.PhaseProjector
+import com.example.fitnesstracker.domain.phases.PhaseType
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max
@@ -48,7 +51,9 @@ object CalorieCalculator {
         currentKg: Double,
         goal: CalorieGoalInput?,
         todayEpochDay: Long,
-        settings: CalorieSettings = CalorieSettings()
+        settings: CalorieSettings = CalorieSettings(),
+        /** Laufende Phase aus dem Jahresplan; hat Vorrang vor Ziel und Defizit-Einstellungen. */
+        phase: PhaseBlock? = null
     ): CalorieTarget {
         val bmr = bmr(currentKg, profile.heightCm, profile.ageYears, profile.sex)
         val tdee = max(0.0, tdee(bmr, profile.activity) - settings.reductionKcal.coerceAtLeast(0))
@@ -62,7 +67,8 @@ object CalorieCalculator {
             kcal: Double,
             dir: CalorieDirection,
             note: CalorieNote,
-            estimatedEpochDay: Long? = null
+            estimatedEpochDay: Long? = null,
+            phaseType: PhaseType? = null
         ): CalorieTarget {
             val k = kcal.roundToInt()
             return CalorieTarget(
@@ -73,12 +79,25 @@ object CalorieCalculator {
                 note = note,
                 macros = macros(k, profile.split),
                 appliedDeltaKcal = abs(tdee - kcal).roundToInt(),
-                estimatedEpochDay = estimatedEpochDay
+                estimatedEpochDay = estimatedEpochDay,
+                phase = phaseType
             )
         }
 
+        if (phase != null) {
+            if (phase.type == PhaseType.MAINTENANCE) {
+                return result(tdee, CalorieDirection.MAINTAIN, CalorieNote.PHASE, null, phase.type)
+            }
+            val delta = PhaseProjector.signedKcalPerDay(phase, currentKg)
+            val raw = tdee + delta
+            val limited = if (phase.type == PhaseType.CUT) max(raw, loseFloor) else min(raw, gainCeiling)
+            val note = if (abs(limited - raw) > 0.5) CalorieNote.PHASE_CAPPED else CalorieNote.PHASE
+            val dir = if (phase.type == PhaseType.CUT) CalorieDirection.LOSE else CalorieDirection.GAIN
+            return result(limited, dir, note, null, phase.type)
+        }
+
         if (settings.mode != DeficitMode.AUTO) {
-            return manual(settings, currentKg, goal, todayEpochDay, tdee, loseFloor, gainCeiling, ::result)
+            return manual(settings, currentKg, goal, todayEpochDay, tdee, loseFloor, gainCeiling) { k, d, n, e -> result(k, d, n, e) }
         }
 
         if (goal == null) return result(tdee, CalorieDirection.MAINTAIN, CalorieNote.NO_GOAL)

@@ -1,5 +1,7 @@
 package com.example.fitnesstracker.domain.calories
 
+import com.example.fitnesstracker.domain.phases.PhaseType
+
 /** Geschlecht für die BMR-Formel. */
 enum class Sex { MALE, FEMALE }
 
@@ -37,7 +39,7 @@ enum class CalorieDirection { LOSE, MAINTAIN, GAIN }
  * Hinweis zum Ergebnis. TOO_TIGHT = das Zieldatum ist mit dem erlaubten Defizit bzw. Überschuss
  * nicht zu schaffen, das Tagesziel wurde auf die Grenze gesetzt.
  */
-enum class CalorieNote { NONE, NO_GOAL, NO_DATE, DATE_PASSED, TOO_TIGHT, REACHED, MANUAL, MANUAL_CAPPED }
+enum class CalorieNote { NONE, NO_GOAL, NO_DATE, DATE_PASSED, TOO_TIGHT, REACHED, MANUAL, MANUAL_CAPPED, PHASE, PHASE_CAPPED }
 
 /**
  * Wie das Defizit (bzw. Plus) bestimmt wird.
@@ -73,5 +75,7 @@ data class CalorieTarget(
     /** Tatsächliches Defizit bzw. Plus gegenüber dem Gesamtumsatz in kcal (immer positiv, 0 = keins). */
     val appliedDeltaKcal: Int = 0,
     /** Bei TOO_TIGHT: voraussichtlicher Tag, an dem das Gewicht mit dem begrenzten Ziel erreicht wird. */
-    val estimatedEpochDay: Long? = null
+    val estimatedEpochDay: Long? = null,
+    /** Phase, aus der das Ziel stammt (nur bei PHASE / PHASE_CAPPED). */
+    val phase: PhaseType? = null
 )

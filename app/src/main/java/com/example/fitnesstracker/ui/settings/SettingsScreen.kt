@@ -90,6 +90,7 @@ import com.example.fitnesstracker.domain.calories.Sex
 import com.example.fitnesstracker.ui.calories.CalorieGoalCard
 import com.example.fitnesstracker.ui.calories.CalorieProfileDialog
 import com.example.fitnesstracker.ui.calories.CalorieViewModel
+import com.example.fitnesstracker.ui.phases.PhaseViewModel
 import com.example.fitnesstracker.ui.calories.activityLabel
 import com.example.fitnesstracker.ui.calories.sexLabel
 import com.example.fitnesstracker.ui.gym.ConfirmDialog
@@ -103,8 +104,10 @@ import com.example.fitnesstracker.ui.weight.ForgeCard
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
-    calorieViewModel: CalorieViewModel = viewModel()
+    calorieViewModel: CalorieViewModel = viewModel(),
+    phaseViewModel: PhaseViewModel = viewModel()
 ) {
+    val phaseOverview by phaseViewModel.overview.collectAsStateWithLifecycle()
     val profile by calorieViewModel.profile.collectAsStateWithLifecycle()
     val target by calorieViewModel.target.collectAsStateWithLifecycle()
     val calorieSettings by calorieViewModel.settings.collectAsStateWithLifecycle()
@@ -162,6 +165,13 @@ fun SettingsScreen(
                 }
             }
         }
+
+        GroupLabel(tr("Phasen", "Phases"))
+
+        PhaseSettingsSection(
+            overview = phaseOverview,
+            onSave = { phaseViewModel.savePlan(it) }
+        )
 
         GroupLabel(tr("Berechnung", "Calculation"))
 

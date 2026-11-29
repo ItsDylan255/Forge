@@ -46,6 +46,8 @@ import com.example.fitnesstracker.domain.weight.WeightChange
 import com.example.fitnesstracker.domain.weight.WeightFormat
 import com.example.fitnesstracker.domain.weight.WeightHistoryItem
 import com.example.fitnesstracker.domain.weight.WeightChartSlice
+import com.example.fitnesstracker.domain.phases.PhaseInstance
+import com.example.fitnesstracker.domain.phases.PlanSegment
 import com.example.fitnesstracker.domain.weight.WeightMeasurement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.unit.Dp
@@ -104,8 +106,8 @@ internal fun SectionLabel(text: String) {
 
 /** Umschalter "Gewicht" / "Ziel". */
 @Composable
-internal fun WeightTabs(selected: Int, onSelect: (Int) -> Unit) {
-    val labels = listOf(tr("Gewicht", "Weight"), tr("Ziel", "Goal"))
+internal fun WeightTabs(selected: Int, onSelect: (Int) -> Unit, phasesOn: Boolean = false) {
+    val labels = listOf(tr("Gewicht", "Weight"), if (phasesOn) tr("Phase", "Phase") else tr("Ziel", "Goal"))
 
     Surface(
         shape = RoundedCornerShape(12.dp),
@@ -331,7 +333,9 @@ internal fun ChartCard(
     height: Dp,
     showPoints: Boolean,
     onPointClick: (entryId: Long) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    phases: List<PhaseInstance> = emptyList(),
+    planSegments: List<PlanSegment> = emptyList()
 ) {
     ForgeCard(
         modifier = modifier
@@ -344,7 +348,9 @@ internal fun ChartCard(
                 targetKg = targetKg,
                 modifier = Modifier.fillMaxSize(),
                 showPoints = showPoints,
-                onPointClick = { onPointClick(it.id) }
+                onPointClick = { onPointClick(it.id) },
+                phases = phases,
+                planSegments = planSegments
             )
         } else {
             Box(

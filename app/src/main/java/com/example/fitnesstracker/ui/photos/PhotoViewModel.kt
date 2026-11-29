@@ -6,6 +6,8 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnesstracker.data.local.CaloriePreferences
+import com.example.fitnesstracker.data.local.PhasePreferences
+import com.example.fitnesstracker.domain.phases.PhaseCalendar
 import com.example.fitnesstracker.data.local.DatabaseProvider
 import com.example.fitnesstracker.data.local.PhotoReminderPreferences
 import com.example.fitnesstracker.data.local.ProgressPhoto
@@ -115,7 +117,10 @@ class PhotoViewModel(application: Application) : AndroidViewModel(application) {
         val kcalTarget = profile?.toCalorieProfile()?.let { p ->
             latestWeight?.let { current ->
                 val input = goal?.let { CalorieGoalInput(it.startWeightKg, it.targetWeightKg, it.targetDateEpochDay) }
-                CalorieCalculator.calculate(p, current, input, today, CaloriePreferences.getSettings(getApplication())).targetKcal
+                CalorieCalculator.calculate(
+                    p, current, input, today, CaloriePreferences.getSettings(getApplication()),
+                    PhaseCalendar.active(PhasePreferences.getPlan(getApplication()), today)?.block
+                ).targetKcal
             }
         }
 

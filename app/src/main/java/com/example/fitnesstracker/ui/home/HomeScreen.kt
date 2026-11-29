@@ -1,5 +1,8 @@
 package com.example.fitnesstracker.ui.home
 
+import com.example.fitnesstracker.ui.phases.PhaseStatusCard
+import com.example.fitnesstracker.ui.phases.PhaseViewModel
+
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -70,8 +73,10 @@ fun HomeScreen(
     homeViewModel: HomeViewModel = viewModel(),
     calorieViewModel: CalorieViewModel = viewModel(),
     foodViewModel: FoodViewModel = viewModel(),
-    stepsViewModel: StepsViewModel = viewModel()
+    stepsViewModel: StepsViewModel = viewModel(),
+    phaseViewModel: PhaseViewModel = viewModel()
 ) {
+    val phaseOverview by phaseViewModel.overview.collectAsStateWithLifecycle()
     val weightEntries by homeViewModel.weightEntries.collectAsStateWithLifecycle()
     val weightGoal by homeViewModel.weightGoal.collectAsStateWithLifecycle()
     val stepEntries by homeViewModel.stepEntries.collectAsStateWithLifecycle()
@@ -103,6 +108,9 @@ fun HomeScreen(
     val weightValue = latest?.let { WeightFormat.weight(it.weightKg) } ?: "-- kg"
     val weightDetail = when {
         latest == null -> tr("Noch kein Gewicht eingetragen", "No weight logged yet")
+        phaseOverview.isOn -> previous?.let {
+            tr("Änderung: ${WeightFormat.delta(latest.weightKg - it.weightKg)}", "Change: ${WeightFormat.delta(latest.weightKg - it.weightKg)}")
+        } ?: tr("Erste Messung", "First measurement")
         goalProgress != null -> {
             val base = when (goalProgress.direction) {
                 GoalDirection.REACHED -> tr("Ziel erreicht", "Goal reached")
@@ -115,7 +123,11 @@ fun HomeScreen(
         previous != null -> tr("\u00C4nderung: ${WeightFormat.delta(latest.weightKg - previous.weightKg)}", "Change: ${WeightFormat.delta(latest.weightKg - previous.weightKg)}")
         else -> tr("Noch kein Ziel gesetzt", "No goal set yet")
     }
-    val weightRight = weightGoal?.let { tr("Ziel: ${WeightFormat.weight(it.targetWeightKg)}", "Goal: ${WeightFormat.weight(it.targetWeightKg)}") } ?: tr("Ziel: -- kg", "Goal: -- kg")
+    // Mit Phasen ersetzt das erwartete Phasenende das Zielgewicht
+    val phaseEnd = phaseOverview.active?.takeIf { phaseOverview.isOn }
+    val weightRight = if (phaseEnd != null) tr("Phasenende: ${WeightFormat.weight(phaseEnd.endKg)}", "Phase end: ${WeightFormat.weight(phaseEnd.endKg)}")
+    else if (phaseOverview.isOn) ""
+    else weightGoal?.let { tr("Ziel: ${WeightFormat.weight(it.targetWeightKg)}", "Goal: ${WeightFormat.weight(it.targetWeightKg)}") } ?: tr("Ziel: -- kg", "Goal: -- kg")
 
     // ---------- Kalorien ----------
     val kcalGoal = calorieTarget?.targetKcal
@@ -174,6 +186,13 @@ fun HomeScreen(
                 progress = weightRight,
                 onClick = { onNavigate("weight") }
             )
+        }
+
+        if (phaseOverview.isOn) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(text = tr("PHASE", "PHASE"), color = SecondaryText, fontSize = 12.sp, letterSpacing = 1.5.sp)
+                PhaseStatusCard(overview = phaseOverview, onClick = { onNavigate("weight") })
+            }
         }
 
         // Nur sichtbar, wenn in den Einstellungen ein Rhythmus für Fortschrittsfotos gewählt ist

@@ -11,6 +11,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import com.example.fitnesstracker.domain.phases.PhaseInstance
+import com.example.fitnesstracker.domain.phases.PlanSegment
+import com.example.fitnesstracker.ui.phases.phaseColor
+import com.example.fitnesstracker.ui.phases.phaseName
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -62,7 +67,9 @@ fun WeightChart(
     targetKg: Double?,
     modifier: Modifier = Modifier,
     showPoints: Boolean = true,
-    onPointClick: ((WeightMeasurement) -> Unit)? = null
+    onPointClick: ((WeightMeasurement) -> Unit)? = null,
+    phases: List<PhaseInstance> = emptyList(),
+    planSegments: List<PlanSegment> = emptyList()
 ) {
     val measurements = slice.visible
     val line = slice.line
@@ -100,6 +107,8 @@ fun WeightChart(
         fontSize = 12.sp,
         fontWeight = FontWeight.SemiBold
     )
+
+    val phaseLabelStyle = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
 
     val dateFormatter = DateTimeFormatter.ofPattern(tr("dd.MM.", "dd/MM"), L10n.locale)
 
@@ -144,6 +153,25 @@ fun WeightChart(
 
         fun xFor(index: Int): Float = g.xForDay(measurements[index].dateEpochDay)
 
+        // ---------- Phasen: farbige Hintergrundstreifen mit Namen ----------
+        clipRect(left = g.chartLeft, top = 0f, right = g.chartRight, bottom = g.chartBottom) {
+            phases.forEach { phase ->
+                val left = g.xForDay(phase.startDay).coerceAtLeast(g.chartLeft)
+                val right = g.xForDay(phase.endDay + 1).coerceAtMost(g.chartRight)
+                if (right <= left) return@forEach
+                val color = phaseColor(phase.block.type)
+                drawRect(
+                    color = color.copy(alpha = 0.10f),
+                    topLeft = Offset(left, g.chartTop),
+                    size = Size(right - left, g.chartBottom - g.chartTop)
+                )
+                val label = textMeasurer.measure(phaseName(phase.block.type), phaseLabelStyle.copy(color = color))
+                if (label.size.width + 8.dp.toPx() < right - left) {
+                    drawText(label, topLeft = Offset(left + 4.dp.toPx(), g.chartTop + 2.dp.toPx()))
+                }
+            }
+        }
+
         // ---------- Y-Gitterlinien (gepunktet) + Beschriftung ----------
         val decimals = if (g.step < 1f) 1 else 0
         val lineCount = ((g.maxValue - g.minValue) / g.step).roundToInt()
@@ -185,6 +213,19 @@ fun WeightChart(
                     floatArrayOf(14.dp.toPx(), 8.dp.toPx()), 0f
                 )
             )
+        }
+
+        // ---------- Geplanter Verlauf jeder Phase (gestrichelt) ----------
+        clipRect(left = g.chartLeft, top = 0f, right = g.chartRight, bottom = g.chartBottom) {
+            planSegments.forEach { seg ->
+                drawLine(
+                    color = phaseColor(seg.instance.block.type),
+                    start = Offset(g.xForDay(seg.fromDay), g.yFor(seg.fromKg.toFloat())),
+                    end = Offset(g.xForDay(seg.toDay), g.yFor(seg.toKg.toFloat())),
+                    strokeWidth = 2.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()), 0f)
+                )
+            }
         }
 
         // ---------- Wochendurchschnitt: graue waagerechte Strecke pro Kalenderwoche (Mo–So) ----------

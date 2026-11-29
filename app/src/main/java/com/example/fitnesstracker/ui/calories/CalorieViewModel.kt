@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnesstracker.data.local.CaloriePreferences
 import com.example.fitnesstracker.data.local.DatabaseProvider
+import com.example.fitnesstracker.data.local.PhasePreferences
+import com.example.fitnesstracker.domain.phases.PhaseCalendar
 import com.example.fitnesstracker.domain.calories.CalorieCalculator
 import com.example.fitnesstracker.domain.calories.CalorieGoalInput
 import com.example.fitnesstracker.domain.calories.CalorieProfile
@@ -40,8 +42,9 @@ class CalorieViewModel(application: Application) : AndroidViewModel(application)
         profileDao.observeProfile(),
         db.weightEntryDao().getAllEntries(),
         db.weightGoalDao().observeGoal(),
-        CaloriePreferences.settingsFlow(application)
-    ) { entity, entries, goal, settings ->
+        CaloriePreferences.settingsFlow(application),
+        PhasePreferences.planFlow(application)
+    ) { entity, entries, goal, settings, plan ->
         val p = entity?.toCalorieProfile()
         val current = entries.lastOrNull()?.weightKg
         if (p == null || current == null) {
@@ -50,7 +53,9 @@ class CalorieViewModel(application: Application) : AndroidViewModel(application)
             val input = goal?.let {
                 CalorieGoalInput(it.startWeightKg, it.targetWeightKg, it.targetDateEpochDay)
             }
-            CalorieCalculator.calculate(p, current, input, LocalDate.now().toEpochDay(), settings)
+            val today = LocalDate.now().toEpochDay()
+            val phase = PhaseCalendar.active(plan, today)?.block
+            CalorieCalculator.calculate(p, current, input, today, settings, phase)
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
