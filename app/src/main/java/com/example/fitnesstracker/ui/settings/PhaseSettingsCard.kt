@@ -1,5 +1,6 @@
 package com.example.fitnesstracker.ui.settings
 
+import com.example.fitnesstracker.ui.components.ForgeAlertDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -198,7 +199,7 @@ private fun PhaseBlockDialog(
     val error = MaterialTheme.colorScheme.error
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
 
-    AlertDialog(
+    ForgeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr("Phase", "Phase")) },
         text = {

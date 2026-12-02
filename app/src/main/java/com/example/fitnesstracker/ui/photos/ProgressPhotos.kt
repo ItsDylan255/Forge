@@ -1,5 +1,6 @@
 package com.example.fitnesstracker.ui.photos
 
+import com.example.fitnesstracker.ui.components.ForgeAlertDialog
 import android.content.ActivityNotFoundException
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -208,7 +209,7 @@ internal fun PhotosTab(viewModel: PhotoViewModel, onOpen: (Long) -> Unit) {
     }
 
     error?.let { message ->
-        AlertDialog(
+        ForgeAlertDialog(
             onDismissRequest = viewModel::clearError,
             text = { Text(message) },
             confirmButton = { TextButton(onClick = viewModel::clearError) { Text("OK") } }
@@ -250,7 +251,12 @@ private fun PhotoTile(photo: ProgressPhoto, modifier: Modifier, onClick: () -> U
 
 /** Ein Foto groß, mit den Werten vom Tag der Aufnahme und dem Vergleich zum vorherigen und ersten Foto. */
 @Composable
-internal fun PhotoDetailScreen(viewModel: PhotoViewModel, photoId: Long, onBack: () -> Unit) {
+internal fun PhotoDetailScreen(
+    viewModel: PhotoViewModel,
+    photoId: Long,
+    onBack: () -> Unit,
+    onOpenHistory: (metricKey: String) -> Unit = {}
+) {
     val context = LocalContext.current
     val photos by viewModel.photos.collectAsStateWithLifecycle()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -291,20 +297,7 @@ internal fun PhotoDetailScreen(viewModel: PhotoViewModel, photoId: Long, onBack:
         }
 
         GroupLabel(tr("Werte an diesem Tag", "Stats on this day"))
-        ForgeCard(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                StatLine(tr("Gewicht", "Weight"), photo.weightKg?.let { WeightFormat.weight(it) } ?: "–")
-                change(photo, previous)?.let { StatLine(tr("Seit dem vorherigen Foto", "Since previous photo"), it) }
-                change(photo, first)?.let { StatLine(tr("Seit dem ersten Foto", "Since first photo"), it) }
-                photo.goalWeightKg?.let { StatLine(tr("Zielgewicht", "Target weight"), WeightFormat.weight(it)) }
-                StatLine(tr("Trainings gesamt", "Workouts total"), photo.workoutsTotal.toString())
-                StatLine(tr("Trainings (30 Tage)", "Workouts (30 days)"), photo.workouts30Days.toString())
-                photo.avgSteps7Days?.let { StatLine(tr("Ø Schritte (7 Tage)", "Avg. steps (7 days)"), StepFormat.steps(it)) }
-                photo.avgKcal7Days?.let { StatLine(tr("Ø Kalorien (7 Tage)", "Avg. calories (7 days)"), FoodFormat.kcal(it.toDouble())) }
-                photo.kcalTarget?.let { StatLine(tr("Kalorienziel", "Calorie goal"), FoodFormat.kcal(it.toDouble())) }
-            }
-        }
-
+        BodyStatsCard(viewModel = viewModel, day = photo.dateEpochDay, onOpenHistory = onOpenHistory)
         Spacer(Modifier.height(16.dp))
         TextButton(onClick = { confirmDelete = true }) {
             Text(tr("Foto löschen", "Delete photo"), color = MaterialTheme.colorScheme.error)
@@ -352,7 +345,7 @@ private fun TodayWeightDialog(onSave: (Double) -> Unit, onDismiss: () -> Unit) {
     var input by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
 
-    AlertDialog(
+    ForgeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr("Gewicht von heute", "Today's weight")) },
         text = {

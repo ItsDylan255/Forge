@@ -1,5 +1,6 @@
 package com.example.fitnesstracker.ui.gym
 
+import com.example.fitnesstracker.ui.components.ForgeAlertDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +32,7 @@ import com.example.fitnesstracker.data.local.GymPlan
 import com.example.fitnesstracker.domain.gym.RoutinePlans
 import com.example.fitnesstracker.domain.gym.RoutineRef
 import com.example.fitnesstracker.i18n.tr
+import androidx.compose.material.icons.filled.MoreHoriz
 import com.example.fitnesstracker.ui.weight.ForgeCard
 
 /** Ein Eintrag im ⋮-Menü. */
@@ -46,7 +48,13 @@ internal fun OverflowMenu(actions: List<MenuAction>) {
     var open by remember { mutableStateOf(false) }
 
     Box {
-        TextButton(onClick = { open = true }) { Text("⋮") }
+        androidx.compose.material3.IconButton(onClick = { open = true }) {
+            androidx.compose.material3.Icon(
+                androidx.compose.material.icons.Icons.Filled.MoreHoriz,
+                contentDescription = tr("Mehr", "More"),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             actions.forEach { action ->
                 DropdownMenuItem(
@@ -78,7 +86,7 @@ internal fun PlanNameDialog(
 ) {
     var name by remember { mutableStateOf(initialName) }
 
-    AlertDialog(
+    ForgeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -109,7 +117,7 @@ internal fun DuplicatePlanDialog(
     var name by remember { mutableStateOf(tr("$planName Kopie", "$planName copy")) }
     var deload by remember { mutableStateOf(false) }
 
-    AlertDialog(
+    ForgeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr("Plan duplizieren", "Duplicate plan")) },
         text = {
@@ -190,7 +198,7 @@ internal fun PlanPickerDialog(
         listOf<Pair<Long?, String>>(null to tr("Kein Plan", "No plan")) +
                 plans.filter { it.archivedAt == null }.map { it.id to it.name }
 
-    AlertDialog(
+    ForgeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr("Trainingsplan", "Training plan")) },
         text = {

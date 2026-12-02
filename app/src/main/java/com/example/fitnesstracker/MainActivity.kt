@@ -24,9 +24,16 @@ import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -194,38 +201,18 @@ fun FitnessTrackerApp(
     Scaffold(
         containerColor = AppBackground,
         bottomBar = {
-            NavigationBar(
-                containerColor = CardBackground,
-                contentColor = Color.White
-            ) {
-                destinations.forEach { destination ->
-                    NavigationBarItem(
-                        selected = currentRoute == destination.route,
-                        onClick = {
-                            navController.navigate(destination.route) {
-                                popUpTo(
-                                    navController.graph.findStartDestination().id
-                                ) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(imageVector = destination.icon, contentDescription = null) },
-                        label = {
-                            Text(destination.label)
-                        },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = AccentColor,
-                            selectedTextColor = Color.White,
-                            indicatorColor = ForgeColors.CardElevated,
-                            unselectedIconColor = SecondaryText,
-                            unselectedTextColor = SecondaryText
-                        )
-                    )
+            FloatingNavBar(
+                currentRoute = currentRoute,
+                onSelect = { route ->
+                    navController.navigate(route) {
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
                 }
-            }
+            )
         }
     ) { innerPadding ->
         NavHost(
@@ -277,6 +264,62 @@ fun FitnessTrackerApp(
                 WeightScreen(
                     viewModel = weightViewModel
                 )
+            }
+        }
+    }
+}
+
+/**
+ * Schwebende Navigationsleiste: der aktive Tab als heller Pill mit Symbol und Namen,
+ * die anderen nur als Symbol.
+ */
+@Composable
+private fun FloatingNavBar(currentRoute: String?, onSelect: (String) -> Unit) {
+    Surface(
+        modifier = Modifier
+            .navigationBarsPadding()
+            .padding(start = 16.dp, end = 16.dp, bottom = 12.dp, top = 4.dp)
+            .fillMaxWidth()
+            .height(64.dp),
+        shape = RoundedCornerShape(32.dp),
+        color = CardBackground,
+        border = BorderStroke(1.dp, ForgeColors.Outline)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            destinations.forEach { destination ->
+                val selected = currentRoute == destination.route
+                val shape = RoundedCornerShape(24.dp)
+                Row(
+                    modifier = Modifier
+                        .height(48.dp)
+                        .clip(shape)
+                        .background(if (selected) AccentColor else Color.Transparent)
+                        .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(destination.route) })
+                        .animateContentSize()
+                        .padding(horizontal = if (selected) 16.dp else 13.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = destination.icon,
+                        contentDescription = if (selected) null else destination.label,
+                        tint = if (selected) AppBackground else SecondaryText,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    if (selected) {
+                        Text(
+                            text = destination.label,
+                            color = AppBackground,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1
+                        )
+                    }
+                }
             }
         }
     }

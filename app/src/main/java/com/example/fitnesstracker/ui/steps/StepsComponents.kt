@@ -1,5 +1,6 @@
 package com.example.fitnesstracker.ui.steps
 
+import com.example.fitnesstracker.ui.components.ForgeAlertDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -330,7 +331,7 @@ internal fun StepDayDialog(
 ) {
     val progress = StepCalculator.goalProgress(day.steps, goal)
 
-    AlertDialog(
+    ForgeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(StepFormat.date(day.dateEpochDay)) },
         text = {
@@ -368,7 +369,7 @@ internal fun StepGoalDialog(
     onSave: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    ForgeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr("Tagesziel", "Daily goal")) },
         text = {

@@ -1,5 +1,8 @@
 package com.example.fitnesstracker.ui.gym
 
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.foundation.layout.size
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +29,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fitnesstracker.data.local.GymExercise
@@ -59,7 +64,10 @@ fun GymScreen(viewModel: GymViewModel, photoViewModel: PhotoViewModel = viewMode
     var route by rememberSaveable { mutableStateOf("home") }
     var homeTab by rememberSaveable { mutableStateOf(0) }
 
-    BackHandler(enabled = route != "home") { route = "home" }
+    BackHandler(enabled = route != "home") {
+        // Aus dem Verlauf eines Maßes zurück zum Foto, sonst zur Startseite des Tabs
+        route = if (route.startsWith("measure:")) "photo:${route.substringAfterLast(":")}" else "home"
+    }
 
     // Startseite oder Erinnerung wollen direkt zu den Fotos
     val photosRequested by PhotoNavigation.requested.collectAsStateWithLifecycle()
@@ -71,13 +79,33 @@ fun GymScreen(viewModel: GymViewModel, photoViewModel: PhotoViewModel = viewMode
         }
     }
 
+    // Übersicht will direkt ein Training starten (oder das laufende öffnen)
+    val startRequest by GymNavigation.startRequest.collectAsStateWithLifecycle()
+    LaunchedEffect(startRequest) {
+        startRequest?.let { routineId ->
+            GymNavigation.consume()
+            viewModel.startSession(routineId) { route = "workout" }
+        }
+    }
+
     when {
         route.startsWith("photo:") ->
             PhotoDetailScreen(
                 viewModel = photoViewModel,
                 photoId = route.removePrefix("photo:").toLongOrNull() ?: 0L,
-                onBack = { route = "home" }
+                onBack = { route = "home" },
+                onOpenHistory = { key -> route = "measure:$key:${route.removePrefix("photo:")}" }
             )
+
+        // Verlauf eines Körpermaßes oder des Gewichts: measure:<key>:<photoId>
+        route.startsWith("measure:") -> {
+            val parts = route.removePrefix("measure:").split(":")
+            com.example.fitnesstracker.ui.photos.MeasurementHistoryScreen(
+                viewModel = photoViewModel,
+                metricKey = parts.getOrNull(0).orEmpty(),
+                onBack = { route = "photo:${parts.getOrNull(1).orEmpty()}" }
+            )
+        }
 
         route == "library" ->
             ExerciseLibraryScreen(viewModel = viewModel, onBack = { route = "home" })
@@ -279,23 +307,29 @@ private fun RoutinesTab(
     var duplicateError by remember { mutableStateOf<String?>(null) }
     var planError by remember { mutableStateOf<String?>(null) }
 
-    Button(onClick = { onNavigate("editor:0") }, modifier = Modifier.fillMaxWidth()) { Text(tr("+ Neue Routine", "+ New routine")) }
+    var showNewMenu by remember { mutableStateOf(false) }
+    var dayDialogId by rememberSaveable { mutableStateOf<Long?>(null) }
 
-    Spacer(modifier = Modifier.height(8.dp))
-
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(
-            onClick = { onStart(null) },
-            enabled = !hasActive,
-            modifier = Modifier.weight(1f)
-        ) { Text(tr("Freies Workout", "Free workout")) }
-
-        OutlinedButton(onClick = { onNavigate("library") }, modifier = Modifier.weight(1f)) { Text(tr("Übungen", "Exercises")) }
+    // Kompakte Aktionen statt drei großer Buttons
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        PillAction(tr("Freies Workout", "Free workout"), enabled = !hasActive) { onStart(null) }
+        PillAction(tr("Übungen", "Exercises")) { onNavigate("library") }
+        Box {
+            PillAction(tr("+ Neu", "+ New")) { showNewMenu = true }
+            androidx.compose.material3.DropdownMenu(expanded = showNewMenu, onDismissRequest = { showNewMenu = false }) {
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(tr("Neue Routine", "New routine")) },
+                    onClick = { showNewMenu = false; onNavigate("editor:0") }
+                )
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(tr("Neuer Trainingsplan", "New training plan")) },
+                    onClick = { showNewMenu = false; newPlan = true }
+                )
+            }
+        }
     }
 
-    Spacer(modifier = Modifier.height(8.dp))
-
-    OutlinedButton(onClick = { newPlan = true }, modifier = Modifier.fillMaxWidth()) { Text(tr("+ Neuer Trainingsplan", "+ New training plan")) }
+    Spacer(modifier = Modifier.height(16.dp))
 
     if (groups.isEmpty()) {
         Spacer(modifier = Modifier.height(16.dp))
@@ -348,6 +382,22 @@ private fun RoutinesTab(
             return@forEach
         }
 
+        val next = if (isActive) NextTrainingCalculator.compute(activePlanId, routines, plans, routineItems, exercises, sessions) else null
+        if (isActive && plan != null && next != null) {
+            NextTrainingHero(next = next, canStart = !hasActive, onStart = { onStart(next.routineId) })
+            Spacer(modifier = Modifier.height(20.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(plan.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false))
+                Spacer(modifier = Modifier.width(8.dp))
+                com.example.fitnesstracker.ui.components.Badge(tr("Aktiv", "Active"))
+                Spacer(modifier = Modifier.weight(1f))
+                OverflowMenu(planMenu(plan, isActive = true))
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+            PlanDayList(days = next.days, onOpen = { dayDialogId = it })
+            return@forEach
+        }
+
         Row(verticalAlignment = Alignment.Bottom) {
             Box(modifier = Modifier.weight(1f)) {
                 GroupLabel(
@@ -388,6 +438,32 @@ private fun RoutinesTab(
                     )
                 )
             }
+        }
+    }
+
+    dayDialogId?.let { id ->
+        val routine = routines.firstOrNull { it.id == id }
+        if (routine == null) {
+            dayDialogId = null
+        } else {
+            val items = itemsByRoutine[id].orEmpty().sortedBy { it.position }
+            val inPlan = groups.firstOrNull { g -> g.routines.any { it.id == id } }?.routines.orEmpty()
+            val index = inPlan.indexOfFirst { it.id == id }
+            DayDialog(
+                name = routine.name,
+                exercises = items.map { item ->
+                    val exercise = exercises.firstOrNull { it.id == item.exerciseId }
+                    val kind = ExerciseKind.fromCode(exercise?.kind ?: 0)
+                    (exercise?.name ?: tr("Übung", "Exercise")) to GymFormat.plan(kind, item.plannedSets, item.repsMin, item.repsMax)
+                },
+                canStart = !hasActive && items.isNotEmpty(),
+                onStart = { dayDialogId = null; onStart(id) },
+                onEdit = { dayDialogId = null; onNavigate("editor:$id") },
+                onMoveUp = if (index > 0) ({ viewModel.moveRoutineInPlan(id, up = true) }) else null,
+                onMoveDown = if (index in 0 until inPlan.lastIndex) ({ viewModel.moveRoutineInPlan(id, up = false) }) else null,
+                onArchive = { dayDialogId = null; viewModel.setRoutineArchived(id, archived = true) },
+                onDismiss = { dayDialogId = null }
+            )
         }
     }
 
@@ -476,7 +552,13 @@ private fun CollapsedPlanCard(
                         color = muted
                     )
                 }
-                Text(if (expanded) "▴" else "▾", color = muted, modifier = Modifier.padding(horizontal = 8.dp))
+                androidx.compose.material3.Icon(
+                    imageVector = if (expanded) androidx.compose.material.icons.Icons.Filled.KeyboardArrowUp
+                    else androidx.compose.material.icons.Icons.Filled.KeyboardArrowDown,
+                    contentDescription = if (expanded) tr("Zuklappen", "Collapse") else tr("Aufklappen", "Expand"),
+                    tint = muted,
+                    modifier = Modifier.size(28.dp)
+                )
                 OverflowMenu(menu)
             }
             if (expanded) {

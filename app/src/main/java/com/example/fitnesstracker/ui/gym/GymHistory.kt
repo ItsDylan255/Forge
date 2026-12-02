@@ -1,5 +1,6 @@
 package com.example.fitnesstracker.ui.gym
 
+import com.example.fitnesstracker.ui.components.ForgeAlertDialog
 import com.example.fitnesstracker.domain.gym.OneRepMax
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -532,7 +533,7 @@ fun ExerciseProgressScreen(
 /** Prozent-Tabelle zum geschätzten 1RM: welches Gewicht für wie viele Wiederholungen. */
 @Composable
 private fun OneRepMaxDialog(oneRepMaxKg: Double, onDismiss: () -> Unit) {
-    AlertDialog(
+    ForgeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr("Geschätztes 1RM: ${GymFormat.kg(OneRepMax.roundToPlate(oneRepMaxKg))}", "Estimated 1RM: ${GymFormat.kg(OneRepMax.roundToPlate(oneRepMaxKg))}")) },
         text = {

@@ -13,13 +13,20 @@ import androidx.compose.ui.unit.dp
  * Ersetzt die privaten Farben aus MainActivity.kt.
  */
 object ForgeColors {
-    val Background = Color(0xFF15171B)
-    val Card = Color(0xFF23262C)
-    val CardElevated = Color(0xFF2B2F36)
-    val Accent = Color(0xFFD0D4DC)
-    val SecondaryText = Color(0xFF9DA3AE)
-    val Outline = Color(0xFF3A3F47)
-    val ChartLine = Color(0xFF1E6BFF)
+    val Background = Color(0xFF0E0F11)
+    val Card = Color(0xFF16181B)
+    val CardElevated = Color(0xFF1D2024)
+    /** Text und Hauptaktion (helle Buttons mit dunkler Schrift). */
+    val Accent = Color(0xFFEDEFF2)
+    val SecondaryText = Color(0xFF8E949E)
+    /** Feine Kartenränder und Trennlinien. */
+    val Outline = Color(0xFF26292E)
+    /** Kräftigere Linie, z. B. für leere Kreise und gestrichelte Ränder. */
+    val OutlineStrong = Color(0xFF3A3F47)
+    /** Einzige Akzentfarbe (Diagramm, Fortschritt, „als nächstes“). */
+    val Blue = Color(0xFF5B8CFF)
+    val ChartLine = Blue
+    val Success = Color(0xFF6FCF8E)
     val Danger = Color(0xFFE5645F)
 }
 
@@ -46,9 +53,11 @@ private val ForgeDarkColorScheme = darkColorScheme(
 )
 
 private val ForgeShapes = Shapes(
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp)
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(28.dp)
 )
 
 /**

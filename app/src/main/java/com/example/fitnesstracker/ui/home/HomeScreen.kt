@@ -1,8 +1,6 @@
 package com.example.fitnesstracker.ui.home
 
-import com.example.fitnesstracker.ui.phases.PhaseStatusCard
-import com.example.fitnesstracker.ui.phases.PhaseViewModel
-
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,15 +11,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Surface
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,14 +31,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fitnesstracker.MainActivity
+import com.example.fitnesstracker.data.local.ActivePlanPreferences
 import com.example.fitnesstracker.data.local.PhotoReminderPreferences
 import com.example.fitnesstracker.domain.food.FoodCalculator
 import com.example.fitnesstracker.domain.food.FoodFormat
@@ -46,25 +49,37 @@ import com.example.fitnesstracker.domain.photos.PhotoReminderCalculator
 import com.example.fitnesstracker.domain.steps.StepCalculator
 import com.example.fitnesstracker.domain.steps.StepFormat
 import com.example.fitnesstracker.domain.weight.GoalDirection
+import com.example.fitnesstracker.domain.weight.WeightCalculator
 import com.example.fitnesstracker.domain.weight.WeightFormat
 import com.example.fitnesstracker.domain.weight.WeightGoalCalculator
+import com.example.fitnesstracker.domain.weight.WeightMeasurement
+import com.example.fitnesstracker.i18n.L10n
 import com.example.fitnesstracker.i18n.tr
 import com.example.fitnesstracker.ui.calories.CalorieViewModel
+import com.example.fitnesstracker.ui.components.Eyebrow
+import com.example.fitnesstracker.ui.components.ProgressRing
+import com.example.fitnesstracker.ui.components.RoundIconButton
+import com.example.fitnesstracker.ui.components.Sparkline
 import com.example.fitnesstracker.ui.food.FoodViewModel
+import com.example.fitnesstracker.ui.gym.GymNavigation
+import com.example.fitnesstracker.ui.gym.GymViewModel
+import com.example.fitnesstracker.ui.gym.NextTraining
+import com.example.fitnesstracker.ui.gym.NextTrainingCalculator
+import com.example.fitnesstracker.ui.phases.PhaseCompactCard
+import com.example.fitnesstracker.ui.phases.PhaseViewModel
 import com.example.fitnesstracker.ui.photos.OverdueBackground
 import com.example.fitnesstracker.ui.photos.dueText
 import com.example.fitnesstracker.ui.photos.photoDate
 import com.example.fitnesstracker.ui.steps.StepsViewModel
 import com.example.fitnesstracker.ui.theme.ForgeColors
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
-private val CardBackground = ForgeColors.Card
-private val AccentColor = ForgeColors.Accent
-private val SecondaryText = ForgeColors.SecondaryText
+private val Muted = ForgeColors.SecondaryText
 
 /**
- * Startseite mit echten Daten. Jede Karte öffnet den passenden Tab über [onNavigate].
- * Routen: "gym", "food", "steps", "weight".
+ * Startseite: Phase, Kalorien und Schritte als Ringe, Gewicht mit Verlauf und das nächste Training.
+ * Jede Karte öffnet den passenden Tab über [onNavigate] ("gym", "food", "steps", "weight").
  */
 @Composable
 fun HomeScreen(
@@ -74,7 +89,8 @@ fun HomeScreen(
     calorieViewModel: CalorieViewModel = viewModel(),
     foodViewModel: FoodViewModel = viewModel(),
     stepsViewModel: StepsViewModel = viewModel(),
-    phaseViewModel: PhaseViewModel = viewModel()
+    phaseViewModel: PhaseViewModel = viewModel(),
+    gymViewModel: GymViewModel = viewModel()
 ) {
     val phaseOverview by phaseViewModel.overview.collectAsStateWithLifecycle()
     val weightEntries by homeViewModel.weightEntries.collectAsStateWithLifecycle()
@@ -85,8 +101,16 @@ fun HomeScreen(
     val stepGoal by stepsViewModel.stepGoal.collectAsStateWithLifecycle()
     val lastPhotoDay by homeViewModel.lastPhotoDay.collectAsStateWithLifecycle()
 
+    val routines by gymViewModel.routines.collectAsStateWithLifecycle()
+    val plans by gymViewModel.plans.collectAsStateWithLifecycle()
+    val routineItems by gymViewModel.routineExercises.collectAsStateWithLifecycle()
+    val exercises by gymViewModel.exercises.collectAsStateWithLifecycle()
+    val sessions by gymViewModel.sessions.collectAsStateWithLifecycle()
+    val activeSession by gymViewModel.activeSession.collectAsStateWithLifecycle()
+
     val context = LocalContext.current
     val photoPrefs = remember { PhotoReminderPreferences(context) }
+    val activePlanId by ActivePlanPreferences.flow(context).collectAsStateWithLifecycle()
 
     val today = LocalDate.now().toEpochDay()
 
@@ -94,142 +118,220 @@ fun HomeScreen(
     val stepsToday = stepEntries.firstOrNull { it.dateEpochDay == today }?.steps ?: 0
     val stepProgress = StepCalculator.goalProgress(stepsToday, stepGoal)
 
-    // ---------- Gewicht ----------
-    val latest = weightEntries.lastOrNull()
-    val previous = weightEntries.getOrNull(weightEntries.size - 2)
-    val goalProgress = if (latest != null && weightGoal != null) {
-        WeightGoalCalculator.progress(
-            weightGoal!!.targetWeightKg, latest.weightKg, weightGoal!!.startWeightKg
-        )
-    } else {
-        null
-    }
-
-    val weightValue = latest?.let { WeightFormat.weight(it.weightKg) } ?: "-- kg"
-    val weightDetail = when {
-        latest == null -> tr("Noch kein Gewicht eingetragen", "No weight logged yet")
-        phaseOverview.isOn -> previous?.let {
-            tr("Änderung: ${WeightFormat.delta(latest.weightKg - it.weightKg)}", "Change: ${WeightFormat.delta(latest.weightKg - it.weightKg)}")
-        } ?: tr("Erste Messung", "First measurement")
-        goalProgress != null -> {
-            val base = when (goalProgress.direction) {
-                GoalDirection.REACHED -> tr("Ziel erreicht", "Goal reached")
-                GoalDirection.LOSE -> tr("Noch ${WeightFormat.weight(goalProgress.remainingKg)} abnehmen", "${WeightFormat.weight(goalProgress.remainingKg)} left to lose")
-                GoalDirection.GAIN -> tr("Noch ${WeightFormat.weight(goalProgress.remainingKg)} zunehmen", "${WeightFormat.weight(goalProgress.remainingKg)} left to gain")
-            }
-            val percent = goalProgress.progressFraction?.let { " \u00B7 ${(it * 100).toInt()} %" } ?: ""
-            base + percent
-        }
-        previous != null -> tr("\u00C4nderung: ${WeightFormat.delta(latest.weightKg - previous.weightKg)}", "Change: ${WeightFormat.delta(latest.weightKg - previous.weightKg)}")
-        else -> tr("Noch kein Ziel gesetzt", "No goal set yet")
-    }
-    // Mit Phasen ersetzt das erwartete Phasenende das Zielgewicht
-    val phaseEnd = phaseOverview.active?.takeIf { phaseOverview.isOn }
-    val weightRight = if (phaseEnd != null) tr("Phasenende: ${WeightFormat.weight(phaseEnd.endKg)}", "Phase end: ${WeightFormat.weight(phaseEnd.endKg)}")
-    else if (phaseOverview.isOn) ""
-    else weightGoal?.let { tr("Ziel: ${WeightFormat.weight(it.targetWeightKg)}", "Goal: ${WeightFormat.weight(it.targetWeightKg)}") } ?: tr("Ziel: -- kg", "Goal: -- kg")
-
     // ---------- Kalorien ----------
     val kcalGoal = calorieTarget?.targetKcal
     val kcalToday = FoodCalculator.dayTotals(foodLog.map { it.toData() }, today).kcal
+    val kcalFraction = if (kcalGoal != null && kcalGoal > 0) (kcalToday / kcalGoal).toFloat() else 0f
+
+    // ---------- Gewicht ----------
+    val measurements = weightEntries.map { WeightMeasurement(it.dateEpochDay, it.weightKg, it.id) }
+    val stats = WeightCalculator.statistics(measurements, today)
+    val latest = weightEntries.lastOrNull()
+    val weightDetail = when {
+        latest == null -> tr("Noch kein Gewicht eingetragen", "No weight logged yet")
+        stats.change7Days != null -> tr("${WeightFormat.delta(stats.change7Days!!.deltaKg)} in 7 Tagen", "${WeightFormat.delta(stats.change7Days!!.deltaKg)} in 7 days")
+        weightGoal != null && !phaseOverview.isOn -> {
+            val progress = WeightGoalCalculator.progress(weightGoal!!.targetWeightKg, latest.weightKg, weightGoal!!.startWeightKg)
+            when (progress.direction) {
+                GoalDirection.REACHED -> tr("Ziel erreicht", "Goal reached")
+                else -> tr("Noch ${WeightFormat.weight(progress.remainingKg)} bis zum Ziel", "${WeightFormat.weight(progress.remainingKg)} to goal")
+            }
+        }
+        else -> tr("Letzte Messung", "Latest measurement")
+    }
+    val sparkValues = weightEntries.takeLast(8).map { it.weightKg }
+
+    // ---------- Training ----------
+    val next = NextTrainingCalculator.compute(activePlanId, routines, plans, routineItems, exercises, sessions)
+
+    val dateText = LocalDate.now().format(DateTimeFormatter.ofPattern(tr("EEEE, d. MMMM", "EEEE, MMMM d"), L10n.locale))
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp)
+            .padding(horizontal = 20.dp)
+            .padding(top = 20.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top
-        ) {
-            Column {
-                Text(text = tr("\u00DCbersicht", "Overview"), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(dateText, fontSize = 13.sp, color = Muted)
+                Text(tr("Übersicht", "Overview"), style = MaterialTheme.typography.headlineMedium, color = ForgeColors.Accent)
             }
-
-            IconButton(onClick = onOpenSettings) {
-                Icon(
-                    imageVector = Icons.Filled.Settings,
-                    contentDescription = tr("Einstellungen", "Settings"),
-                    tint = SecondaryText
-                )
-            }
+            RoundIconButton(Icons.Outlined.Settings, tr("Einstellungen", "Settings"), onOpenSettings)
         }
+
+        Spacer(modifier = Modifier.height(2.dp))
 
         if (phaseOverview.isOn) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(text = tr("PHASE", "PHASE"), color = SecondaryText, fontSize = 12.sp, letterSpacing = 1.5.sp)
-                PhaseStatusCard(overview = phaseOverview, onClick = { onNavigate("weight") })
+            PhaseCompactCard(overview = phaseOverview, onClick = { onNavigate("weight") })
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            RingCard(
+                title = tr("Kalorien", "Calories"),
+                fraction = kcalFraction,
+                ringColor = ForgeColors.Blue,
+                value = FoodFormat.kcal(kcalToday).removeSuffix(" kcal"),
+                detail = if (kcalGoal != null) tr("von ${FoodFormat.kcal(kcalGoal.toDouble())}", "of ${FoodFormat.kcal(kcalGoal.toDouble())}")
+                else tr("kein Ziel", "no goal"),
+                onClick = { onNavigate("food") },
+                modifier = Modifier.weight(1f)
+            )
+            RingCard(
+                title = tr("Schritte", "Steps"),
+                fraction = (stepProgress.percent / 100.0).toFloat(),
+                ringColor = ForgeColors.Accent,
+                value = StepFormat.steps(stepProgress.steps),
+                detail = tr("von ${StepFormat.steps(stepProgress.goal)}", "of ${StepFormat.steps(stepProgress.goal)}"),
+                onClick = { onNavigate("steps") },
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        HomeCard(onClick = { onNavigate("weight") }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(tr("Gewicht", "Weight"), fontSize = 13.sp, color = Muted)
+                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = latest?.let { String.format(L10n.locale, "%.1f", it.weightKg) } ?: "--",
+                            fontSize = 26.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = ForgeColors.Accent
+                        )
+                        Text("kg", fontSize = 14.sp, color = Muted, modifier = Modifier.padding(bottom = 4.dp))
+                    }
+                    Text(weightDetail, fontSize = 12.sp, color = Muted)
+                }
+                if (sparkValues.size >= 2) {
+                    Sparkline(values = sparkValues, modifier = Modifier.width(120.dp).height(48.dp))
+                }
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(text = tr("HEUTE", "TODAY"), color = SecondaryText, fontSize = 12.sp, letterSpacing = 1.5.sp)
-
-            TrackerCard(
-                title = tr("Schritte", "Steps"),
-                value = StepFormat.steps(stepProgress.steps),
-                detail = tr("von ${StepFormat.steps(stepProgress.goal)} Schritten", "of ${StepFormat.steps(stepProgress.goal)} steps"),
-                progress = StepFormat.percent(stepProgress.percent),
-                onClick = { onNavigate("steps") }
+        val running = activeSession
+        if (running != null) {
+            NextTrainingCard(
+                label = tr("Training läuft", "Workout running"),
+                title = running.routineName,
+                detail = tr("Tippe, um weiterzumachen", "Tap to continue"),
+                buttonText = tr("Weiter", "Resume"),
+                onStart = { running.routineId?.let { GymNavigation.requestStart(it) }; onNavigate("gym") }
             )
-
-            TrackerCard(
-                title = tr("Kalorien", "Calories"),
-                value = FoodFormat.kcal(kcalToday),
-                detail = if (kcalGoal != null) tr("von ${FoodFormat.kcal(kcalGoal.toDouble())}", "of ${FoodFormat.kcal(kcalGoal.toDouble())}")
-                else tr("Noch kein Kalorienziel", "No calorie goal yet"),
-                progress = FoodCalculator.goalPercent(kcalToday, kcalGoal)
-                    ?.let { FoodFormat.percent(it) } ?: "",
-                onClick = { onNavigate("food") }
-            )
-
-            TrackerCard(
-                title = tr("K\u00F6rpergewicht", "Body weight"),
-                value = weightValue,
-                detail = weightDetail,
-                progress = weightRight,
-                onClick = { onNavigate("weight") }
+        } else if (next != null) {
+            NextTrainingCard(
+                label = tr("Nächstes Training", "Next workout"),
+                title = next.name,
+                detail = tr("${next.exercises.size} Übungen · ", "${next.exercises.size} exercises · ") +
+                    next.exercises.take(2).joinToString(", ") { it.first } + if (next.exercises.size > 2) " …" else "",
+                buttonText = "Start",
+                onStart = {
+                    GymNavigation.requestStart(next.routineId)
+                    onNavigate("gym")
+                }
             )
         }
 
         // Nur sichtbar, wenn in den Einstellungen ein Rhythmus für Fortschrittsfotos gewählt ist
         PhotoReminderCalculator.status(photoPrefs.getSchedule(), lastPhotoDay, photoPrefs.getAnchorDay(), today)
-            ?.let { due ->
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(text = tr("FORTSCHRITTSFOTO", "PROGRESS PHOTO"), color = SecondaryText, fontSize = 12.sp, letterSpacing = 1.5.sp)
-                    PhotoDueCard(due = due, onClick = { onNavigate(MainActivity.ROUTE_PHOTOS) })
+            ?.let { due -> PhotoDueCard(due = due, onClick = { onNavigate(MainActivity.ROUTE_PHOTOS) }) }
+    }
+}
+
+@Composable
+private fun HomeCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        shape = shape,
+        color = ForgeColors.Card,
+        border = BorderStroke(1.dp, ForgeColors.Outline)
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) { content() }
+    }
+}
+
+@Composable
+private fun RingCard(
+    title: String,
+    fraction: Float,
+    ringColor: androidx.compose.ui.graphics.Color,
+    value: String,
+    detail: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    HomeCard(modifier = modifier, onClick = onClick) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text(title, fontSize = 13.sp, color = Muted)
+            ProgressRing(fraction = fraction, color = ringColor) {
+                Text("${(fraction * 100).toInt().coerceAtLeast(0)} %", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = ForgeColors.Accent)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(value, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = ForgeColors.Accent, maxLines = 1)
+                Text(detail, fontSize = 12.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NextTrainingCard(label: String, title: String, detail: String, buttonText: String, onStart: () -> Unit) {
+    HomeCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(label, fontSize = 13.sp, color = Muted)
+                Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = ForgeColors.Accent)
+                Text(detail, fontSize = 12.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Surface(
+                onClick = onStart,
+                shape = RoundedCornerShape(22.dp),
+                color = ForgeColors.Accent,
+                modifier = Modifier.height(44.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = ForgeColors.Background, modifier = Modifier.size(18.dp))
+                    Text(buttonText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = ForgeColors.Background)
                 }
             }
+        }
     }
 }
 
 /** Nächstes Fortschrittsfoto; leicht rot, sobald der Termin verstrichen ist. */
 @Composable
 private fun PhotoDueCard(due: PhotoDue, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(20.dp)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .then(if (due.isOverdue) Modifier.border(1.dp, ForgeColors.Danger.copy(alpha = 0.6f), shape) else Modifier)
+            .border(1.dp, if (due.isOverdue) ForgeColors.Danger.copy(alpha = 0.6f) else ForgeColors.Outline, shape)
             .clickable(onClick = onClick),
         shape = shape,
-        color = if (due.isOverdue) OverdueBackground else CardBackground
+        color = if (due.isOverdue) OverdueBackground else ForgeColors.Card
     ) {
         Row(modifier = Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 imageVector = Icons.Filled.PhotoCamera,
                 contentDescription = null,
-                tint = if (due.isOverdue) ForgeColors.Danger else SecondaryText
+                tint = if (due.isOverdue) ForgeColors.Danger else Muted
             )
             Column(modifier = Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(
                     text = dueText(due),
-                    color = if (due.isOverdue) ForgeColors.Danger else Color.White,
-                    fontSize = 16.sp,
+                    color = if (due.isOverdue) ForgeColors.Danger else ForgeColors.Accent,
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -240,45 +342,10 @@ private fun PhotoDueCard(due: PhotoDue, onClick: () -> Unit) {
                         due.isToday -> tr("Tippe, um es jetzt zu machen.", "Tap to take it now.")
                         else -> tr("Im Gym-Tab unter „Fotos“.", "In the Gym tab under “Photos”.")
                     },
-                    color = SecondaryText,
+                    color = Muted,
                     fontSize = 12.sp
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun TrackerCard(
-    title: String,
-    value: String,
-    detail: String,
-    progress: String,
-    onClick: () -> Unit
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        color = CardBackground
-    ) {
-        Row(modifier = Modifier.padding(18.dp)) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(title, color = SecondaryText, fontSize = 14.sp)
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(value, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(detail, color = SecondaryText, fontSize = 12.sp)
-            }
-
-            Text(
-                text = progress,
-                color = AccentColor,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(start = 8.dp, top = 24.dp)
-            )
         }
     }
 }

@@ -1,5 +1,9 @@
 package com.example.fitnesstracker.ui.gym
 
+import com.example.fitnesstracker.ui.components.ForgeAlertDialog
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -55,7 +59,7 @@ internal fun GymPage(content: @Composable ColumnScope.() -> Unit) {
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
-            .padding(top = 24.dp)
+            .padding(top = 20.dp)
     ) {
         content()
         Spacer(modifier = Modifier.height(32.dp))
@@ -93,39 +97,13 @@ internal fun GymHeader(
 
 @Composable
 internal fun GymTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+    com.example.fitnesstracker.ui.components.SegmentedPills(
+        labels = labels,
+        selected = selected,
+        onSelect = onSelect,
+        fill = true,
         modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(modifier = Modifier.padding(4.dp)) {
-            labels.forEachIndexed { index, label ->
-                val isSelected = index == selected
-
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(9.dp))
-                        .background(
-                            if (isSelected) MaterialTheme.colorScheme.surfaceVariant
-                            else Color.Transparent
-                        )
-                        .clickable { onSelect(index) }
-                        .padding(vertical = 10.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        color = if (isSelected) MaterialTheme.colorScheme.onSurface
-                        else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-    }
+    )
 }
 
 /** Kleine Kennzahl-Box (z. B. Dauer, Volumen). */
@@ -167,7 +145,7 @@ internal fun ConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    ForgeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Text(message) },
@@ -259,7 +237,7 @@ internal fun ExerciseEditDialog(
     var muscle by remember { mutableStateOf(initialMuscle) }
     var kind by remember { mutableStateOf(initialKind) }
 
-    AlertDialog(
+    ForgeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -368,7 +346,7 @@ internal fun ExercisePickerDialog(
             }
         )
     } else {
-        AlertDialog(
+        ForgeAlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(tr("Übung wählen", "Choose exercise")) },
             text = {

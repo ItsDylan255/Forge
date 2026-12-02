@@ -1,5 +1,7 @@
 package com.example.fitnesstracker.ui.weight
 
+import com.example.fitnesstracker.ui.components.SegmentedPills
+
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fitnesstracker.ui.phases.PhaseStatusCard
 import com.example.fitnesstracker.ui.phases.PhaseTimeline
@@ -56,7 +58,7 @@ private const val MILLIS_PER_DAY = 24L * 60L * 60L * 1000L
 
 // Feste Höhe von allem außer dem Diagramm (Titel, Tabs, Boxen, Zeitraum-Leiste, Abstände).
 // Das Diagramm bekommt den Rest des Bildschirms, mindestens aber MIN_CHART_HEIGHT.
-private val CHART_OVERHEAD = 384.dp
+private val CHART_OVERHEAD = 430.dp
 private val MIN_CHART_HEIGHT = 260.dp
 
 /** Ein ungewöhnlicher Wert (< 20 kg oder > 400 kg), der erst nach Rückfrage gespeichert wird. */
@@ -200,50 +202,32 @@ fun WeightScreen(
                 style = MaterialTheme.typography.headlineMedium
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            WeightTabs(
-                selected = selectedTab,
-                onSelect = { selectedTab = it },
-                phasesOn = phasesOn
+            // Großes Gewicht und sechs Kacheln: Verlauf (7 Tage, 30 Tage, gesamt) und Ziel (Gewicht, Datum, Prognose)
+            WeightHero(
+                latest = stats.latest,
+                changeToPrevious = stats.changeToPrevious,
+                weekAverageKg = WeightChartData.weeklyAverages(measurements)
+                    .firstOrNull { it.startDay == WeightChartData.weekStart(todayEpochDay) }?.weightKg,
+                change7 = stats.change7Days,
+                change30 = stats.change30Days,
+                changeTotal = stats.changeSinceFirst,
+                goal = goal,
+                forecast = forecast,
+                onTargetClick = { openGoalDialog() },
+                onDateClick = {
+                    if (goal == null) showNeedGoalHint = true
+                    else showGoalDatePicker = true
+                }
             )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Oberer Bereich: nur dieser Teil wechselt mit dem Tab, das Diagramm bleibt stehen
-            if (selectedTab == 0) {
-                StatsGrid(
-                    latest = stats.latest,
-                    changeToPrevious = stats.changeToPrevious,
-                    changeTotal = stats.changeSinceFirst,
-                    change7 = stats.change7Days,
-                    change30 = stats.change30Days,
-                    change90 = change90Days
-                )
-            } else if (phasesOn) {
-                PhaseStatusCard(overview = phaseOverview)
-                Spacer(modifier = Modifier.height(12.dp))
-                PhaseTimeline(overview = phaseOverview)
-            } else {
-                GoalGrid(
-                    goal = goal,
-                    currentKg = stats.latest?.weightKg,
-                    progress = goalProgress,
-                    forecast = forecast,
-                    onTargetClick = { openGoalDialog() },
-                    onDateClick = {
-                        if (goal == null) showNeedGoalHint = true
-                        else showGoalDatePicker = true
-                    }
-                )
-            }
 
             Spacer(modifier = Modifier.height(12.dp))
 
             ChartCard(
                 slice = chartSlice,
                 // Mit Phasen ersetzt der Phasenplan das Zielgewicht
-                targetKg = if (phasesOn) null else goal?.targetWeightKg,
+                targetKg = goal?.targetWeightKg,
                 height = chartHeight,
                 // Punkte mit Werten nur in der Wochenansicht, sonst wird es zu voll
                 showPoints = chartRange == ChartRange.WEEK,

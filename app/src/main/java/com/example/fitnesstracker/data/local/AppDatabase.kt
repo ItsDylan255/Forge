@@ -21,14 +21,17 @@ import androidx.room.RoomDatabase
         FoodPortion::class,
         StepSample::class,
         GymPlan::class,
-        ProgressPhoto::class
+        ProgressPhoto::class,
+        BodyMeasurement::class
     ],
-    version = 17,
+    version = 18,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun weightEntryDao(): WeightEntryDao
+
+    abstract fun bodyMeasurementDao(): BodyMeasurementDao
 
     abstract fun weightGoalDao(): WeightGoalDao
 

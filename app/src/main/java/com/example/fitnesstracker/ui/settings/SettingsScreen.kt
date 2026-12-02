@@ -1,5 +1,6 @@
 package com.example.fitnesstracker.ui.settings
 
+import com.example.fitnesstracker.ui.components.ForgeAlertDialog
 import android.Manifest
 import android.app.Activity
 import android.app.AlarmManager
@@ -117,25 +118,8 @@ fun SettingsScreen(
     GymPage {
         GymHeader(title = tr("Einstellungen", "Settings"), onBack = onBack)
 
-        GroupLabel(tr("Sprache", "Language"))
-
-        LanguageCard()
-
-        GroupLabel(tr("Erinnerungen", "Reminders"))
-
-        ReminderCard()
-
-        GroupLabel(tr("Fortschrittsfotos", "Progress photos"))
-
-        PhotoReminderCard()
-
-        GroupLabel("Training")
-
-        TrainingCard()
-
-        GroupLabel(tr("Schritte", "Steps"))
-
-        StepDiagnosticsCard()
+        // Reihenfolge: zuerst was die Zahlen bestimmt (Profil, Kalorienziel, Phasen), dann Training
+        // und Erinnerungen, zum Schluss Allgemeines.
 
         GroupLabel(tr("Profil", "Profile"))
 
@@ -166,18 +150,13 @@ fun SettingsScreen(
             }
         }
 
-        GroupLabel(tr("Phasen", "Phases"))
+        GroupLabel(tr("Kalorienziel", "Calorie goal"))
 
-        PhaseSettingsSection(
-            overview = phaseOverview,
-            onSave = { phaseViewModel.savePlan(it) }
-        )
-
-        GroupLabel(tr("Berechnung", "Calculation"))
-
-        CalorieReductionCard(
-            reduction = calorieSettings.reductionKcal,
-            onSave = { calorieViewModel.saveSettings(calorieSettings.copy(reductionKcal = it)) }
+        CalorieGoalCard(
+            hasProfile = profile != null,
+            target = target,
+            onEditProfile = { showProfile = true },
+            showEditButton = false
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -189,14 +168,35 @@ fun SettingsScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        CalorieGoalCard(
-            hasProfile = profile != null,
-            target = target,
-            onEditProfile = { showProfile = true },
-            showEditButton = false
+        CalorieReductionCard(
+            reduction = calorieSettings.reductionKcal,
+            onSave = { calorieViewModel.saveSettings(calorieSettings.copy(reductionKcal = it)) }
         )
 
-        GroupLabel(tr("Daten", "Data"))
+        GroupLabel(tr("Phasen", "Phases"))
+
+        PhaseSettingsSection(
+            overview = phaseOverview,
+            onSave = { phaseViewModel.savePlan(it) }
+        )
+
+        GroupLabel("Training")
+
+        TrainingCard()
+
+        GroupLabel(tr("Erinnerungen", "Reminders"))
+
+        ReminderCard()
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        PhotoReminderCard()
+
+        GroupLabel(tr("Allgemein", "General"))
+
+        LanguageCard()
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         ExportCard()
     }
@@ -503,7 +503,7 @@ private fun TimePickerDialog(
 ) {
     val state = rememberTimePickerState(initialHour = hour, initialMinute = minute, is24Hour = true)
 
-    AlertDialog(
+    ForgeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr("Uhrzeit wählen", "Choose time")) },
         text = { TimePicker(state = state) },

@@ -1,5 +1,6 @@
 package com.example.fitnesstracker.ui.food
 
+import com.example.fitnesstracker.ui.components.ForgeAlertDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -58,7 +59,7 @@ internal fun FoodPickerDialog(
     var query by remember { mutableStateOf("") }
     val filtered = foods.filter { it.name.contains(query.trim(), ignoreCase = true) }
 
-    AlertDialog(
+    ForgeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr("Zutat w\u00E4hlen", "Choose ingredient")) },
         text = {
@@ -167,7 +168,7 @@ internal fun MealEditDialog(
     val totalGrams = MealCalculator.totalGrams(valid)
     val shownError = localError ?: externalError
 
-    AlertDialog(
+    ForgeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {

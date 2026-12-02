@@ -1,5 +1,6 @@
 package com.example.fitnesstracker.ui.food
 
+import com.example.fitnesstracker.ui.components.ForgeAlertDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -138,7 +139,7 @@ internal fun FoodEditDialog(
 
     val shownError = localError ?: externalError
 
-    AlertDialog(
+    ForgeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -324,7 +325,7 @@ internal fun FoodEntryDialog(
         FoodCalculator.rescale(entry.macros, entry.grams, it.value)
     }
 
-    AlertDialog(
+    ForgeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(entry.name) },
         text = {

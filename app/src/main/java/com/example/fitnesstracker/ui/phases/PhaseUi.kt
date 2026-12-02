@@ -225,6 +225,63 @@ fun PhaseStatusCard(overview: PhaseOverview, modifier: Modifier = Modifier, onCl
     }
 }
 
+/**
+ * Kompakte Phase für die Übersicht: Name, Tempo, Woche x / y, Fortschrittsbalken,
+ * Resttage und erwartetes Endgewicht.
+ */
+@Composable
+fun PhaseCompactCard(overview: PhaseOverview, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    ForgeCard(modifier = modifier.fillMaxWidth(), onClick = onClick) {
+        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val active = overview.active
+            if (active == null) {
+                Text(tr("Gerade keine Phase", "No phase right now"), style = MaterialTheme.typography.titleMedium)
+                overview.next?.let { next ->
+                    Text(
+                        tr("${phaseName(next.instance.block.type)} ab ${phaseDate(next.instance.startDay)}", "${phaseName(next.instance.block.type)} from ${phaseDate(next.instance.startDay)}"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = muted
+                    )
+                }
+                return@Column
+            }
+            val inst = active.instance
+            val type = inst.block.type
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PhaseDot(type, Modifier.size(8.dp))
+                Text(phaseName(type), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
+                Text(shortRate(inst.block), style = MaterialTheme.typography.bodySmall, color = muted, modifier = Modifier.padding(start = 8.dp))
+                Spacer(modifier = Modifier.weight(1f))
+                Text("${tr("Woche", "Week")} ${inst.weekOf(overview.today)} / ${inst.weeks}", style = MaterialTheme.typography.bodySmall, color = muted)
+            }
+            val elapsed = (overview.today - inst.startDay + 1).toFloat() / (inst.endDay - inst.startDay + 1)
+            com.example.fitnesstracker.ui.components.ProgressBar(fraction = elapsed, color = phaseColor(type))
+            Row {
+                val left = inst.daysLeft(overview.today)
+                Text(tr("noch $left ${if (left == 1L) "Tag" else "Tage"}", "$left ${if (left == 1L) "day" else "days"} left"), style = MaterialTheme.typography.bodySmall)
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    tr("Ende ${shortDate(inst.endDay)} · ≈ ${WeightFormat.weight(active.endKg)}", "Ends ${shortDate(inst.endDay)} · ≈ ${WeightFormat.weight(active.endKg)}"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = muted
+                )
+            }
+        }
+    }
+}
+
+/** z. B. „+250 kcal/Tag“, „−0,5 %/Woche“ oder leer bei Maintenance. */
+fun shortRate(block: PhaseBlock): String {
+    if (block.type == PhaseType.MAINTENANCE) return ""
+    val sign = if (block.type == PhaseType.CUT) "−" else "+"
+    return if (block.unit == PhaseRateUnit.KCAL_PER_DAY) tr("$sign${block.kcalPerDay} kcal/Tag", "$sign${block.kcalPerDay} kcal/day")
+    else tr("$sign${String.format(L10n.locale, "%.2f", block.percentPerWeek).trimEnd('0').trimEnd(',', '.')} %/Woche", "$sign${String.format(L10n.locale, "%.2f", block.percentPerWeek).trimEnd('0').trimEnd(',', '.')} %/week")
+}
+
+private fun shortDate(epochDay: Long): String =
+    LocalDate.ofEpochDay(epochDay).format(java.time.format.DateTimeFormatter.ofPattern(tr("dd.MM.", "dd/MM"), L10n.locale))
+
 /** Liste kommender Phasen mit erwartetem Endgewicht und abgeschlossener Phasen mit Plan gegen Ist. */
 @Composable
 fun PhaseTimeline(overview: PhaseOverview, modifier: Modifier = Modifier) {

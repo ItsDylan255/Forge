@@ -187,34 +187,41 @@ fun WeightChart(
             )
         }
 
-        // ---------- Wochendurchschnitt: graue waagerechte Strecke pro Kalenderwoche (Mo–So) ----------
+        // ---------- Wochendurchschnitt: graue weiche Kurve durch die Wochenmitten (Mo–So) ----------
         clipRect(left = g.chartLeft, top = 0f, right = g.chartRight, bottom = g.chartBottom) {
-            slice.weeks.forEach { week ->
-                val y = g.yFor(week.weightKg.toFloat())
-                drawLine(
-                    color = weekColor,
-                    start = Offset(g.xForDay(week.startDay), y),
-                    end = Offset(g.xForDay(week.endDay), y),
-                    strokeWidth = 3.dp.toPx(),
-                    cap = StrokeCap.Butt
+            val weekPoints = slice.weeks.map { week ->
+                Offset(
+                    (g.xForDay(week.startDay) + g.xForDay(week.endDay)) / 2f,
+                    g.yFor(week.weightKg.toFloat())
                 )
+            }
+            if (weekPoints.size >= 2) {
+                drawPath(
+                    path = com.example.fitnesstracker.ui.components.smoothPath(weekPoints),
+                    color = weekColor,
+                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+                )
+            } else {
+                // Nur eine Woche: als waagerechte Strecke über diese Woche
+                slice.weeks.firstOrNull()?.let { week ->
+                    val y = g.yFor(week.weightKg.toFloat())
+                    drawLine(weekColor, Offset(g.xForDay(week.startDay), y), Offset(g.xForDay(week.endDay), y), 3.dp.toPx(), StrokeCap.Round)
+                }
             }
         }
 
         // ---------- Linie durch die Messpunkte (inkl. Nachbarn außerhalb, am Rand abgeschnitten) ----------
         if (line.size >= 2) {
-            val path = Path().apply {
-                moveTo(g.xForDay(line[0].dateEpochDay), g.yFor(line[0].weightKg.toFloat()))
-                for (i in 1 until line.size) {
-                    lineTo(g.xForDay(line[i].dateEpochDay), g.yFor(line[i].weightKg.toFloat()))
-                }
-            }
+            // Weiche Linie ohne Überschwinger (Kontrollpunkte waagerecht zwischen den Messungen)
+            val path = com.example.fitnesstracker.ui.components.smoothPath(
+                line.map { Offset(g.xForDay(it.dateEpochDay), g.yFor(it.weightKg.toFloat())) }
+            )
             clipRect(left = g.chartLeft, top = 0f, right = g.chartRight, bottom = g.chartBottom) {
                 drawPath(
                     path = path,
                     color = lineColor,
                     style = Stroke(
-                        width = 3.dp.toPx(),
+                        width = 2.5.dp.toPx(),
                         cap = StrokeCap.Round,
                         join = StrokeJoin.Round
                     )

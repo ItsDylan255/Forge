@@ -72,6 +72,20 @@ import com.example.fitnesstracker.domain.gym.GymInputParser
 import com.example.fitnesstracker.domain.gym.GymParseResult
 import com.example.fitnesstracker.ui.weight.ForgeCard
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import com.example.fitnesstracker.ui.theme.ForgeColors
 
 @Composable
 fun WorkoutScreen(
@@ -188,26 +202,56 @@ fun WorkoutScreen(
             val page = pages.getOrNull(pageIndex)
 
             if (page != null) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    TextButton(
-                        onClick = { selectedId = pages[pageIndex - 1].first() },
-                        enabled = pageIndex > 0
-                    ) { Text("\u2039", style = MaterialTheme.typography.titleLarge) }
+                // Fortschritt: ein Balken pro Übung (erledigt grün, aktuell blau); Antippen springt hin
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    pages.forEachIndexed { index, ids ->
+                        val pageSlots = WorkoutFlow.slots(planItems.filter { it.exerciseId in ids })
+                        val pageDone = pageSlots.isNotEmpty() && WorkoutFlow.nextSlot(
+                            pageSlots,
+                            sessionSets.filter { it.exerciseId in ids }.map { LoggedSet(it.exerciseId, SetSide.fromCode(it.side)) }
+                        ) == null
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(20.dp)
+                                .clickable { selectedId = ids.first() },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(4.dp)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(
+                                        when {
+                                            index == pageIndex -> ForgeColors.Blue
+                                            pageDone -> ForgeColors.Success
+                                            else -> ForgeColors.Outline
+                                        }
+                                    )
+                            )
+                        }
+                    }
+                }
 
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { selectedId = pages[pageIndex - 1].first() }, enabled = pageIndex > 0) {
+                        Text("\u2039", style = MaterialTheme.typography.titleLarge)
+                    }
                     Text(
-                        text = tr("Übung ${pageIndex + 1} von ${pages.size}", "Exercise ${pageIndex + 1} of ${pages.size}"),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = tr("ÜBUNG ${pageIndex + 1} VON ${pages.size}", "EXERCISE ${pageIndex + 1} OF ${pages.size}"),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 1.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f)
                     )
-
-                    TextButton(
-                        onClick = { selectedId = pages[pageIndex + 1].first() },
-                        enabled = pageIndex < pages.size - 1
-                    ) { Text("\u203A", style = MaterialTheme.typography.titleLarge) }
+                    TextButton(onClick = { selectedId = pages[pageIndex + 1].first() }, enabled = pageIndex < pages.size - 1) {
+                        Text("\u203A", style = MaterialTheme.typography.titleLarge)
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -391,49 +435,39 @@ private fun RestTimerBar(
     val fraction = if (timer.totalMillis > 0L) remaining.toFloat() / timer.totalMillis else 0f
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = modifier.fillMaxWidth().height(60.dp),
+        shape = RoundedCornerShape(30.dp),
+        color = ForgeColors.Card,
         shadowElevation = 8.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        border = BorderStroke(1.dp, ForgeColors.Outline)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Box {
+            // Restzeit als Füllung von links
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                    .background(Color(0xFF1B2740))
+            )
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier.fillMaxSize().padding(start = 20.dp, end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = tr("PAUSE · ${timer.exerciseName}", "REST · ${timer.exerciseName}"),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = tr("Pause · ${timer.exerciseName}", "Rest · ${timer.exerciseName}"),
+                        fontSize = 12.sp,
+                        color = ForgeColors.SecondaryText,
                         maxLines = 1
                     )
-                    Text(
-                        text = GymFormat.timer(shownMillis),
-                        style = MaterialTheme.typography.headlineMedium
-                    )
+                    Text(text = GymFormat.timer(shownMillis), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = ForgeColors.Accent)
                 }
-
-                Button(onClick = onSkip) { Text(tr("Überspringen", "Skip")) }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(MaterialTheme.colorScheme.outline)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                        .fillMaxHeight()
-                        .background(MaterialTheme.colorScheme.primary)
-                )
+                Surface(onClick = onSkip, shape = RoundedCornerShape(22.dp), color = ForgeColors.Outline, modifier = Modifier.height(44.dp)) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 16.dp)) {
+                        Text(tr("Weiter", "Skip"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = ForgeColors.Accent)
+                    }
+                }
             }
         }
     }
@@ -489,6 +523,7 @@ private fun ExerciseBlock(
         mutableStateOf(lastSet?.reps?.toString() ?: planned?.repsMin?.toString() ?: "")
     }
     var error by rememberSaveable(exerciseId) { mutableStateOf<String?>(null) }
+    var deleteSetId by remember { mutableStateOf<Long?>(null) }
 
     // Offener Satz (Nummer und Seite): Werte kommen aus demselben Satz des letzten Trainings
     val openSet: Pair<Int, SetSide>? = if (planned != null) {
@@ -662,6 +697,15 @@ private fun ExerciseBlock(
             Spacer(modifier = Modifier.height(12.dp))
 
             // ---------- Sätze ----------
+            deleteSetId?.let { id ->
+                ConfirmDialog(
+                    title = tr("Satz löschen?", "Delete set?"),
+                    message = tr("Der Satz wird aus diesem Training entfernt.", "The set is removed from this workout."),
+                    confirmLabel = tr("Löschen", "Delete"),
+                    onConfirm = { onDeleteSet(id); deleteSetId = null },
+                    onDismiss = { deleteSetId = null }
+                )
+            }
             rows.forEach { row ->
                 val done = row.done
 
@@ -671,13 +715,24 @@ private fun ExerciseBlock(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = row.label, style = MaterialTheme.typography.bodySmall, color = muted)
+                        Text(text = row.label, style = MaterialTheme.typography.bodyMedium, color = muted, modifier = Modifier.weight(1f))
                         Text(
                             text = GymFormat.setText(kind, done.weightKg, done.reps),
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium
                         )
-                        TextButton(onClick = { onDeleteSet(done.id) }) {
-                            Text("\u2715", color = MaterialTheme.colorScheme.error)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        // Haken = erledigt; Antippen fragt, ob der Satz gel\u00f6scht werden soll
+                        Box(
+                            modifier = Modifier
+                                .padding(vertical = 4.dp)
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .background(ForgeColors.Success)
+                                .clickable { deleteSetId = done.id },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Filled.Check, contentDescription = tr("Satz l\u00f6schen", "Delete set"), tint = ForgeColors.Background, modifier = Modifier.size(18.dp))
                         }
                     }
 
@@ -694,30 +749,24 @@ private fun ExerciseBlock(
 
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            ValueStepper(
+                                label = weightLabel,
                                 value = weightInput,
-                                onValueChange = {
-                                    weightInput = it
-                                    error = null
-                                },
-                                modifier = Modifier.weight(1f),
-                                label = { Text(weightLabel) },
-                                singleLine = true,
+                                onValueChange = { weightInput = it; error = null },
+                                onStep = { up -> weightInput = stepWeight(weightInput, up); error = null },
+                                decimal = true,
                                 enabled = !restActive,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                                modifier = Modifier.weight(1f)
                             )
-                            OutlinedTextField(
+                            ValueStepper(
+                                label = if (kind == ExerciseKind.TIME) tr("Sekunden", "Seconds") else tr("Wiederholungen", "Reps"),
                                 value = repsInput,
-                                onValueChange = {
-                                    repsInput = it
-                                    error = null
-                                },
-                                modifier = Modifier.weight(1f),
-                                label = { Text(if (kind == ExerciseKind.TIME) tr("Sekunden", "Seconds") else tr("Wdh.", "Reps")) },
-                                singleLine = true,
+                                onValueChange = { repsInput = it; error = null },
+                                onStep = { up -> repsInput = stepCount(repsInput, up, if (kind == ExerciseKind.TIME) 5 else 1); error = null },
+                                decimal = false,
                                 enabled = !restActive,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                modifier = Modifier.weight(1f)
                             )
                         }
 
@@ -772,9 +821,17 @@ private fun ExerciseBlock(
                         Button(
                             onClick = { addSet(row.side, row.restSeconds) },
                             enabled = !restActive,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().height(56.dp)
                         ) {
-                            Text(if (restActive) tr("Pause l\u00E4uft \u2026", "Resting …") else tr("Satz speichern", "Save set"))
+                            if (!restActive) {
+                                Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(20.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                            }
+                            Text(
+                                if (restActive) tr("Pause läuft …", "Resting …") else tr("${row.label} abhaken", "Complete ${row.label.lowercase()}"),
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
                         }
                     }
 
@@ -833,4 +890,89 @@ private fun ProgressionIcon(hint: ProgressionHint) {
         )
     }
     Icon(imageVector = icon, contentDescription = description, tint = color, modifier = Modifier.size(20.dp))
+}
+
+/** Wert mit großen −/+-Knöpfen; die Zahl in der Mitte bleibt per Tastatur editierbar. */
+@Composable
+private fun ValueStepper(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    onStep: (up: Boolean) -> Unit,
+    decimal: Boolean,
+    enabled: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
+        color = ForgeColors.Card,
+        border = BorderStroke(1.dp, ForgeColors.Outline)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(label, fontSize = 12.sp, color = ForgeColors.SecondaryText, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                StepButton("\u2212", tr("Weniger", "Less"), enabled) { onStep(false) }
+                BasicTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    enabled = enabled,
+                    singleLine = true,
+                    textStyle = TextStyle(
+                        color = ForgeColors.Accent,
+                        // Schrift schrumpft mit der Länge, damit z. B. „102,5“ zwischen die Knöpfe passt
+                        fontSize = when {
+                            value.length <= 2 -> 24.sp
+                            value.length == 3 -> 22.sp
+                            value.length == 4 -> 19.sp
+                            else -> 16.sp
+                        },
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    ),
+                    cursorBrush = SolidColor(ForgeColors.Blue),
+                    keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number),
+                    modifier = Modifier.weight(1f)
+                )
+                StepButton("+", tr("Mehr", "More"), enabled) { onStep(true) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StepButton(symbol: String, description: String, enabled: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = CircleShape,
+        color = ForgeColors.CardElevated,
+        modifier = Modifier.size(40.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                symbol,
+                fontSize = 22.sp,
+                color = if (enabled) ForgeColors.Accent else ForgeColors.SecondaryText,
+                modifier = Modifier.semantics { contentDescription = description }
+            )
+        }
+    }
+}
+
+/** Gewicht um 2,5 kg erhöhen oder senken (nie unter 0). */
+internal fun stepWeight(input: String, up: Boolean): String {
+    val current = input.trim().replace(',', '.').toDoubleOrNull() ?: 0.0
+    val next = (current + if (up) 2.5 else -2.5).coerceAtLeast(0.0)
+    return GymFormat.number(next)
+}
+
+/** Ganzzahl um [step] erhöhen oder senken (nie unter 0). */
+internal fun stepCount(input: String, up: Boolean, step: Int): String {
+    val current = input.trim().toIntOrNull() ?: 0
+    return (current + if (up) step else -step).coerceAtLeast(0).toString()
 }

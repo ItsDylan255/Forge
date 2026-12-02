@@ -1,5 +1,8 @@
 package com.example.fitnesstracker.ui.food
 
+import com.example.fitnesstracker.ui.components.ProgressBar
+import com.example.fitnesstracker.ui.components.ProgressRing
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -85,73 +88,59 @@ internal fun FoodDayTab(
     // ---------- Tag wechseln ----------
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        TextButton(onClick = onPrevious) { Text("\u2039", fontSize = 28.sp) }
-
+        TextButton(onClick = onPrevious) { Text("\u2039", fontSize = 24.sp) }
         Text(
             text = FoodFormat.dayLabel(selectedDay, today),
-            style = MaterialTheme.typography.titleMedium,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold,
             modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .clickable(onClick = onOpenHistory)
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .padding(horizontal = 14.dp, vertical = 8.dp)
         )
-
-        TextButton(onClick = onNext, enabled = selectedDay < today) {
-            Text("\u203A", fontSize = 28.sp)
-        }
+        TextButton(onClick = onNext, enabled = selectedDay < today) { Text("\u203A", fontSize = 24.sp) }
     }
 
     Spacer(modifier = Modifier.height(8.dp))
 
-    // ---------- Summen ----------
+    // ---------- Kalorien: Ring mit „übrig“, daneben gegessen und Ziel ----------
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
     ForgeCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            SectionLabel(tr("Kalorien", "Calories"))
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = FoodFormat.kcal(totals.kcal),
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontSize = 40.sp,
-                    lineHeight = 46.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            )
-
-            val fraction = FoodCalculator.goalFraction(totals.kcal, calorieGoal)
-            val percent = FoodCalculator.goalPercent(totals.kcal, calorieGoal)
-
-            if (calorieGoal != null && fraction != null && percent != null) {
-                Text(
-                    text = tr("von ${FoodFormat.kcal(calorieGoal.toDouble())}", "of ${FoodFormat.kcal(calorieGoal.toDouble())}"),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                GoalBar(fraction.toFloat())
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = FoodFormat.percent(percent),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Text(
-                        text = if (totals.kcal >= calorieGoal) tr("Ziel erreicht", "Goal reached")
-                        else tr("Noch ${FoodFormat.kcal(calorieGoal - totals.kcal)}", "${FoodFormat.kcal(calorieGoal - totals.kcal)} left"),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+        Row(
+            modifier = Modifier.padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+            val fraction = FoodCalculator.goalFraction(totals.kcal, calorieGoal)?.toFloat() ?: 0f
+            ProgressRing(fraction = fraction, size = 132.dp, stroke = 10.dp) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (calorieGoal != null) {
+                        val left = calorieGoal - totals.kcal
+                        Text(
+                            text = FoodFormat.kcal(kotlin.math.abs(left)).removeSuffix(" kcal"),
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(if (left >= 0) tr("kcal übrig", "kcal left") else tr("kcal drüber", "kcal over"), fontSize = 12.sp, color = muted)
+                    } else {
+                        Text(FoodFormat.kcal(totals.kcal).removeSuffix(" kcal"), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Text("kcal", fontSize = 12.sp, color = muted)
+                    }
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column {
+                    Text(tr("Gegessen", "Eaten"), fontSize = 12.sp, color = muted)
+                    Text(FoodFormat.kcal(totals.kcal), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                }
+                if (calorieGoal != null) {
+                    Column {
+                        Text(tr("Ziel", "Goal"), fontSize = 12.sp, color = muted)
+                        Text(FoodFormat.kcal(calorieGoal.toDouble()), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
         }
@@ -159,14 +148,13 @@ internal fun FoodDayTab(
 
     Spacer(modifier = Modifier.height(8.dp))
 
-    // Erklärung zum Tagesziel (zum Beispiel "Zieldatum zu knapp") oder Weg zum Profil
+    // Erklärung zum Tagesziel (zum Beispiel „Cut · 500 kcal Defizit“) oder Weg zum Profil
     when {
         calorieTarget != null -> calorieNoteText(calorieTarget)?.let { note ->
             Text(
                 text = note,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (calorieTarget.note == CalorieNote.TOO_TIGHT) MaterialTheme.colorScheme.error
-                else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (calorieTarget.note == CalorieNote.TOO_TIGHT) MaterialTheme.colorScheme.error else muted,
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
         }
@@ -179,7 +167,7 @@ internal fun FoodDayTab(
             Text(
                 text = tr("Noch kein Kalorienziel.", "No calorie goal yet."),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = muted,
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
             TextButton(onClick = onOpenSettings) { Text(tr("Profil anlegen", "Create profile")) }
@@ -188,55 +176,70 @@ internal fun FoodDayTab(
         else -> Text(
             text = tr("Trage dein Gewicht im Gewicht-Tab ein, um dein Tagesziel zu berechnen.", "Log your weight in the Weight tab to calculate your daily target."),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = muted,
             modifier = Modifier.padding(horizontal = 4.dp)
         )
     }
 
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(16.dp))
 
-    // Mit Ziel: "Ist / Soll", zum Beispiel "92,5 / 150 g"
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatBox("Protein", macroText(totals.protein, calorieTarget?.macros?.proteinG), Modifier.weight(1f))
-        StatBox(tr("Kohlenhydrate", "Carbs"), macroText(totals.carbs, calorieTarget?.macros?.carbsG), Modifier.weight(1f))
-        StatBox(tr("Fett", "Fat"), macroText(totals.fat, calorieTarget?.macros?.fatG), Modifier.weight(1f))
+    // ---------- Makros als schmale Balken (Ist / Soll) ----------
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        MacroBar("Protein", totals.protein, calorieTarget?.macros?.proteinG, Modifier.weight(1f))
+        MacroBar(tr("Kohlenhydrate", "Carbs"), totals.carbs, calorieTarget?.macros?.carbsG, Modifier.weight(1f))
+        MacroBar(tr("Fett", "Fat"), totals.fat, calorieTarget?.macros?.fatG, Modifier.weight(1f))
     }
 
-    // ---------- Eintraege ----------
-    // Ohne Eintraege bleibt der Bereich leer
+    // ---------- Einträge in einer Karte ----------
     if (entries.isEmpty()) return
 
     GroupLabel(tr("Einträge", "Entries"))
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        entries.forEach { entry ->
-            ForgeCard(modifier = Modifier.fillMaxWidth(), onClick = { onEntryClick(entry.id) }) {
+    ForgeCard(modifier = Modifier.fillMaxWidth()) {
+        Column {
+            entries.forEachIndexed { index, entry ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .clickable { onEntryClick(entry.id) }
                         .padding(horizontal = 16.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(text = entry.name, style = MaterialTheme.typography.titleMedium)
+                        Text(text = entry.name, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                         Text(
                             text = "${amountText(entry)} \u00B7 " +
                                     "P ${FoodFormat.macro(entry.macros.protein)} \u00B7 " +
                                     "${tr("K", "C")} ${FoodFormat.macro(entry.macros.carbs)} \u00B7 " +
                                     "F ${FoodFormat.macro(entry.macros.fat)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            fontSize = 12.sp,
+                            color = muted
                         )
                     }
-
                     Text(
-                        text = FoodFormat.kcal(entry.macros.kcal),
-                        style = MaterialTheme.typography.titleMedium,
+                        text = FoodFormat.kcal(entry.macros.kcal).removeSuffix(" kcal"),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(start = 12.dp)
                     )
                 }
+                if (index < entries.lastIndex) {
+                    androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                }
             }
         }
+    }
+}
+
+/** Makro mit schmalem Balken: Name, Balken, „Ist / Soll g“. */
+@Composable
+private fun MacroBar(label: String, actual: Double, goalGrams: Int?, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        ProgressBar(
+            fraction = if (goalGrams != null && goalGrams > 0) (actual / goalGrams).toFloat() else 0f,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(macroText(actual, goalGrams), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
     }
 }

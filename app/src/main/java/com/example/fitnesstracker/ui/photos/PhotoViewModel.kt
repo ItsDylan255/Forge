@@ -12,6 +12,9 @@ import com.example.fitnesstracker.data.local.DatabaseProvider
 import com.example.fitnesstracker.data.local.PhotoReminderPreferences
 import com.example.fitnesstracker.data.local.ProgressPhoto
 import com.example.fitnesstracker.data.local.WeightEntry
+import com.example.fitnesstracker.data.local.BodyMeasurement
+import com.example.fitnesstracker.domain.body.BodyMetric
+import com.example.fitnesstracker.domain.calories.CalorieProfile
 import com.example.fitnesstracker.data.photos.PhotoStorage
 import com.example.fitnesstracker.domain.calories.CalorieCalculator
 import com.example.fitnesstracker.domain.calories.CalorieGoalInput
@@ -47,6 +50,45 @@ class PhotoViewModel(application: Application) : AndroidViewModel(application) {
     val hasWeightToday: StateFlow<Boolean> = db.weightEntryDao().getAllEntries()
         .map { list -> list.any { it.dateEpochDay == LocalDate.now().toEpochDay() } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** Körpermaße aller Tage, älteste zuerst. */
+    val measurements: StateFlow<List<BodyMeasurement>> = db.bodyMeasurementDao().observeAll().stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList()
+    )
+
+    /** Alle Gewichtseinträge, älteste zuerst. */
+    val weights: StateFlow<List<WeightEntry>> = db.weightEntryDao().getAllEntries().stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList()
+    )
+
+    /** Profil (Größe und Geschlecht für den geschätzten Körperfettanteil). */
+    val profile: StateFlow<CalorieProfile?> = db.userProfileDao().observeProfile()
+        .map { it?.toCalorieProfile() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Ein Maß für [day] speichern (null = löschen). */
+    fun saveMeasurement(day: Long, metric: BodyMetric, valueCm: Double?) {
+        viewModelScope.launch {
+            val dao = db.bodyMeasurementDao()
+            val existing = dao.getForDate(day) ?: BodyMeasurement(dateEpochDay = day)
+            val updated = metric.withValue(existing, valueCm).copy(updatedAt = System.currentTimeMillis())
+            val empty = BodyMetric.entries.all { it.valueOf(updated) == null }
+            if (empty) dao.deleteForDate(day) else dao.upsert(updated)
+        }
+    }
+
+    /** Gewicht für [day] speichern (neu oder überschreiben). */
+    fun saveWeightFor(day: Long, weightKg: Double) {
+        viewModelScope.launch {
+            val weights = db.weightEntryDao()
+            val existing = weights.getEntryForDate(day)
+            if (existing == null) {
+                weights.insertEntry(WeightEntry(weightKg = weightKg, dateEpochDay = day))
+            } else {
+                weights.updateEntry(existing.copy(weightKg = weightKg, updatedAt = System.currentTimeMillis()))
+            }
+        }
+    }
 
     private val _saving = MutableStateFlow(false)
     val saving: StateFlow<Boolean> = _saving.asStateFlow()

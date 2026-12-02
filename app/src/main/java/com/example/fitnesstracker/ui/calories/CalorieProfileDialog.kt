@@ -1,5 +1,6 @@
 package com.example.fitnesstracker.ui.calories
 
+import com.example.fitnesstracker.ui.components.ForgeAlertDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -79,7 +80,7 @@ fun CalorieProfileDialog(
         (fat.trim().removeSuffix("%").trim().toIntOrNull() ?: 0)
     val numberKeys = KeyboardOptions(keyboardType = KeyboardType.Number)
 
-    AlertDialog(
+    ForgeAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr("Profil", "Profile")) },
         text = {
