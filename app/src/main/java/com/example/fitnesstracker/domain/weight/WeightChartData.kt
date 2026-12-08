@@ -21,18 +21,11 @@ data class WeightChartSlice(
     val visible: List<WeightMeasurement>,
     val line: List<WeightMeasurement>,
     val startDay: Long,
-    val endDay: Long,
-    /** Durchschnitt pro Kalenderwoche (Mo–So) für alle Wochen, die das Fenster berühren. */
-    val weeks: List<WeekAverage> = emptyList()
+    val endDay: Long
 )
 
-/**
- * Durchschnitt aller Messungen einer Kalenderwoche. [startDay] ist der Montag;
- * die Strecke im Diagramm reicht von Montag bis zum Beginn des nächsten Montags.
- */
-data class WeekAverage(val startDay: Long, val weightKg: Double) {
-    val endDay: Long get() = startDay + 7
-}
+/** Durchschnitt aller Messungen einer Kalenderwoche. [startDay] ist der Montag. */
+data class WeekAverage(val startDay: Long, val weightKg: Double)
 
 object WeightChartData {
 
@@ -61,18 +54,15 @@ object WeightChartData {
         val sorted = measurements.sortedBy { it.dateEpochDay }
         if (sorted.isEmpty()) return null
 
-        val weeks = weeklyAverages(sorted)
-
         val days = range.days ?: return WeightChartSlice(
-            sorted, sorted, sorted.first().dateEpochDay, sorted.last().dateEpochDay, weeks
+            sorted, sorted, sorted.first().dateEpochDay, sorted.last().dateEpochDay
         )
         val start = endDay - days
         val visible = sorted.filter { it.dateEpochDay in start..endDay }
         val before = sorted.lastOrNull { it.dateEpochDay < start }
         val after = sorted.firstOrNull { it.dateEpochDay > endDay }
         return WeightChartSlice(
-            visible, listOfNotNull(before) + visible + listOfNotNull(after), start, endDay,
-            weeks.filter { it.endDay > start && it.startDay <= endDay }
+            visible, listOfNotNull(before) + visible + listOfNotNull(after), start, endDay
         )
     }
 

@@ -45,7 +45,6 @@ import kotlin.math.roundToInt
  *
  * - Y-Achse mit "runden" Schritten und gepunkteten Hilfslinien
  * - X-Achse zeitlich korrekt über das ganze Fenster des Ausschnitts (Abstand der Punkte = Abstand der Tage)
- * - Graue waagerechte Strecken = Durchschnitt pro Kalenderwoche (Mo–So)
  * - Die Linie läuft bis zum Rand weiter, wenn es davor oder danach Messungen gibt
  * - Hohle Punkte mit Wert-Label (nur mit [showPoints])
  * - Zielgewicht als gestrichelte Linie
@@ -87,8 +86,6 @@ fun WeightChart(
     // Das Diagramm liegt in einer Karte (surface): so wirken die Punkte wirklich hohl
     val pointFillColor = MaterialTheme.colorScheme.surface
     val gridColor = onBackground.copy(alpha = 0.25f)
-    // Wochendurchschnitt in Grau, damit er sich von der blauen Messlinie abhebt
-    val weekColor = onBackground.copy(alpha = 0.45f)
 
     val axisLabelStyle = TextStyle(
         color = onBackground.copy(alpha = 0.8f),
@@ -185,29 +182,6 @@ fun WeightChart(
                     floatArrayOf(14.dp.toPx(), 8.dp.toPx()), 0f
                 )
             )
-        }
-
-        // ---------- Wochendurchschnitt: graue weiche Kurve durch die Wochenmitten (Mo–So) ----------
-        clipRect(left = g.chartLeft, top = 0f, right = g.chartRight, bottom = g.chartBottom) {
-            val weekPoints = slice.weeks.map { week ->
-                Offset(
-                    (g.xForDay(week.startDay) + g.xForDay(week.endDay)) / 2f,
-                    g.yFor(week.weightKg.toFloat())
-                )
-            }
-            if (weekPoints.size >= 2) {
-                drawPath(
-                    path = com.example.fitnesstracker.ui.components.smoothPath(weekPoints),
-                    color = weekColor,
-                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                )
-            } else {
-                // Nur eine Woche: als waagerechte Strecke über diese Woche
-                slice.weeks.firstOrNull()?.let { week ->
-                    val y = g.yFor(week.weightKg.toFloat())
-                    drawLine(weekColor, Offset(g.xForDay(week.startDay), y), Offset(g.xForDay(week.endDay), y), 3.dp.toPx(), StrokeCap.Round)
-                }
-            }
         }
 
         // ---------- Linie durch die Messpunkte (inkl. Nachbarn außerhalb, am Rand abgeschnitten) ----------
