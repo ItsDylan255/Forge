@@ -36,5 +36,21 @@ object ServingCalculator {
     fun entryNote(count: Double, portionName: String): String =
         "${FoodFormat.number(count)} \u00D7 $portionName"
 
+    private val NOTE = Regex("""^(\d+(?:[.,]\d+)?) × (.+)$""")
+
+    /**
+     * Passt den Hinweis an eine neue Menge an: "2 × Scheibe" bei 60 g wird bei 90 g zu "3 × Scheibe".
+     * Ohne Hinweis, bei unbekanntem Format oder ungültigen Mengen: null (dann gilt nur noch Gramm).
+     */
+    fun rescaleNote(note: String?, oldGrams: Double, newGrams: Double): String? {
+        if (note == null || oldGrams <= 0.0 || newGrams <= 0.0) return null
+        val match = NOTE.matchEntire(note.trim()) ?: return null
+        val count = match.groupValues[1].replace(',', '.').toDoubleOrNull() ?: return null
+        if (count <= 0.0) return null
+        val newCount = round2(count * newGrams / oldGrams)
+        if (newCount <= 0.0) return null
+        return entryNote(newCount, match.groupValues[2])
+    }
+
     private fun round2(value: Double): Double = (value * 100.0).roundToLong() / 100.0
 }

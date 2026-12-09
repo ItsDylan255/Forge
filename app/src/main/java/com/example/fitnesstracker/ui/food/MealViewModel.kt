@@ -1,6 +1,7 @@
 package com.example.fitnesstracker.ui.food
 
 import android.app.Application
+import android.database.sqlite.SQLiteConstraintException
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnesstracker.data.local.DatabaseProvider
@@ -80,11 +81,18 @@ class MealViewModel(application: Application) : AndroidViewModel(application) {
                     caloriesPer100g = item.per100g.kcal,
                     proteinPer100g = item.per100g.protein,
                     carbsPer100g = item.per100g.carbs,
-                    fatPer100g = item.per100g.fat
+                    fatPer100g = item.per100g.fat,
+                    foodItemId = item.foodItemId
                 )
             }
 
-            dao.saveMeal(meal, rows)
+            try {
+                dao.saveMeal(meal, rows)
+            } catch (_: SQLiteConstraintException) {
+                // Zweimal schnell auf Speichern: der eindeutige Name würde sonst die App abstürzen lassen
+                onDone(tr("Eine Mahlzeit mit diesem Namen gibt es schon.", "A meal with this name already exists."))
+                return@launch
+            }
             onDone(null)
         }
     }

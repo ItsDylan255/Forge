@@ -6,5 +6,6 @@ import com.example.fitnesstracker.data.local.MealIngredient
 fun MealIngredient.toData(): MealIngredientData = MealIngredientData(
     name = name,
     grams = grams,
-    per100g = Macros(caloriesPer100g, proteinPer100g, carbsPer100g, fatPer100g)
+    per100g = Macros(caloriesPer100g, proteinPer100g, carbsPer100g, fatPer100g),
+    foodItemId = foodItemId
 )

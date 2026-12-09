@@ -199,6 +199,10 @@ fun SettingsScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         ExportCard()
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        BackupCard()
     }
 
     if (showProfile) {

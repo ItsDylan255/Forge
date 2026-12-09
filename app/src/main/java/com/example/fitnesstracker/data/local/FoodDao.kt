@@ -37,10 +37,33 @@ abstract class FoodDao {
     @Query("DELETE FROM food_item WHERE id = :id")
     abstract suspend fun deleteFoodRow(id: Long)
 
-    /** Loescht die Vorlage samt Portionen. Eingetragene Mahlzeiten bleiben erhalten (Snapshot), nur ohne Verweis. */
+    /** Übernimmt Name und Werte pro 100 g in alle Mahlzeiten, die dieses Lebensmittel als Zutat haben. */
+    @Query(
+        """UPDATE meal_ingredient SET name = :name, caloriesPer100g = :kcal, proteinPer100g = :protein,
+           carbsPer100g = :carbs, fatPer100g = :fat WHERE foodItemId = :foodId"""
+    )
+    abstract suspend fun syncMealIngredients(
+        foodId: Long, name: String, kcal: Double, protein: Double, carbs: Double, fat: Double
+    )
+
+    @Query("UPDATE meal_ingredient SET foodItemId = NULL WHERE foodItemId = :foodId")
+    abstract suspend fun detachMealIngredients(foodId: Long)
+
+    /** Ändert das Lebensmittel und passt alle Mahlzeiten damit an (eine Transaktion). */
+    @Transaction
+    open suspend fun updateFoodAndMeals(food: FoodItem) {
+        updateFood(food)
+        syncMealIngredients(food.id, food.name, food.caloriesPer100g, food.proteinPer100g, food.carbsPer100g, food.fatPer100g)
+    }
+
+    /**
+     * Loescht die Vorlage samt Portionen. Eingetragene Einträge und Mahlzeiten-Zutaten bleiben
+     * erhalten (Kopie), nur ohne Verweis.
+     */
     @Transaction
     open suspend fun deleteFood(id: Long) {
         detachLogEntries(id)
+        detachMealIngredients(id)
         deletePortions(id)
         deleteFoodRow(id)
     }

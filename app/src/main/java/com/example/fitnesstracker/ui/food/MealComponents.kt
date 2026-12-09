@@ -12,9 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -46,7 +44,8 @@ import com.example.fitnesstracker.i18n.tr
 private data class IngredientDraft(
     val name: String,
     val per100g: Macros,
-    val grams: String
+    val grams: String,
+    val foodItemId: Long? = null
 )
 
 /** Zutat aus der Lebensmittel-Liste wählen. */
@@ -123,7 +122,7 @@ internal fun MealEditDialog(
     val drafts = remember {
         mutableStateListOf<IngredientDraft>().apply {
             initial?.ingredients?.forEach {
-                add(IngredientDraft(it.name, it.per100g, FoodFormat.number(it.grams)))
+                add(IngredientDraft(it.name, it.per100g, FoodFormat.number(it.grams), it.foodItemId))
             }
         }
     }
@@ -139,7 +138,7 @@ internal fun MealEditDialog(
         val items = mutableListOf<MealIngredientData>()
         for (d in drafts) {
             when (val r = MealInputParser.parseEatenGrams(d.grams)) {
-                is FoodParseResult.Valid -> items.add(MealIngredientData(d.name, r.value, d.per100g))
+                is FoodParseResult.Valid -> items.add(MealIngredientData(d.name, r.value, d.per100g, d.foodItemId))
                 is FoodParseResult.Invalid -> { localError = "${d.name}: ${r.message}"; return }
             }
         }
@@ -161,7 +160,7 @@ internal fun MealEditDialog(
     // Live-Summe aus allen Zutaten mit gültiger Menge
     val valid = drafts.mapNotNull { d ->
         (MealInputParser.parseEatenGrams(d.grams) as? FoodParseResult.Valid)?.let {
-            MealIngredientData(d.name, it.value, d.per100g)
+            MealIngredientData(d.name, it.value, d.per100g, d.foodItemId)
         }
     }
     val totals = MealCalculator.totals(valid)
@@ -172,7 +171,8 @@ internal fun MealEditDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            // Kein eigenes verticalScroll: ForgeAlertDialog scrollt schon (verschachtelt = Crash)
+            Column {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it; localError = null },
@@ -301,7 +301,8 @@ internal fun MealEditDialog(
                             food.carbsPer100g,
                             food.fatPer100g
                         ),
-                        grams = "100"
+                        grams = "100",
+                        foodItemId = food.id
                     )
                 )
                 localError = null

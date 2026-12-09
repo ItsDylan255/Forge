@@ -67,12 +67,14 @@ internal fun AmountPage(
     onEdit: () -> Unit,
     onBack: () -> Unit
 ) {
-    var unit by rememberSaveable(name) {
+    // Schlüssel: ändert sich die Mahlzeit oder das Lebensmittel (Gewicht, Portionen), startet die Eingabe neu
+    val stateKey = "$name|$defaultGrams|${portions.joinToString { "${it.name}:${it.grams}" }}"
+    var unit by rememberSaveable(stateKey) {
         mutableStateOf(ServingCalculator.defaultPortionIndex(portions.size) ?: GRAM_UNIT)
     }
-    var gramsInput by rememberSaveable(name) { mutableStateOf(FoodFormat.number(defaultGrams)) }
-    var countInput by rememberSaveable(name) { mutableStateOf("1") }
-    var error by rememberSaveable(name) { mutableStateOf<String?>(null) }
+    var gramsInput by rememberSaveable(stateKey) { mutableStateOf(FoodFormat.number(defaultGrams)) }
+    var countInput by rememberSaveable(stateKey) { mutableStateOf("1") }
+    var error by rememberSaveable(stateKey) { mutableStateOf<String?>(null) }
 
     // Wurden die Portionen inzwischen geändert, gilt Gramm
     val portion = portions.getOrNull(unit)

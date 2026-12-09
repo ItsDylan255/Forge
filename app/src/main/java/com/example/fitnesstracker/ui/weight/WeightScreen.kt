@@ -1,5 +1,6 @@
 package com.example.fitnesstracker.ui.weight
 
+import com.example.fitnesstracker.ui.components.rememberTodayEpochDay
 import com.example.fitnesstracker.ui.components.SegmentedPills
 
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -91,7 +92,7 @@ fun WeightScreen(
     val entries by viewModel.entries.collectAsStateWithLifecycle()
     val goal by viewModel.goal.collectAsStateWithLifecycle()
 
-    val todayEpochDay = LocalDate.now().toEpochDay()
+    val todayEpochDay = rememberTodayEpochDay()
 
     // ---------- UI-Zustand ----------
     var selectedTab by rememberSaveable { mutableStateOf(0) } // 0 = Gewicht, 1 = Ziel

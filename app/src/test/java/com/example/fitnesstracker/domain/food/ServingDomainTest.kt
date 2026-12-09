@@ -110,4 +110,18 @@ class ServingDomainTest {
         assertEquals(names.size, names.map { it.lowercase() }.distinct().size)
         names.forEach { assertTrue(ServingInputParser.parseName(it) is FoodParseResult.Valid) }
     }
+
+    // ---------- Hinweis beim Ändern der Menge ----------
+
+    @Test fun rescaleNoteFollowsNewGrams() {
+        val note = ServingCalculator.entryNote(2.0, "Scheibe")
+        assertEquals(ServingCalculator.entryNote(3.0, "Scheibe"), ServingCalculator.rescaleNote(note, 60.0, 90.0))
+        assertEquals(ServingCalculator.entryNote(1.5, "Portion"), ServingCalculator.rescaleNote(ServingCalculator.entryNote(1.0, "Portion"), 100.0, 150.0))
+    }
+
+    @Test fun rescaleNoteWithoutNoteOrInvalidGramsIsNull() {
+        assertNull(ServingCalculator.rescaleNote(null, 60.0, 90.0))
+        assertNull(ServingCalculator.rescaleNote("irgendwas", 60.0, 90.0))
+        assertNull(ServingCalculator.rescaleNote(ServingCalculator.entryNote(2.0, "Scheibe"), 0.0, 90.0))
+    }
 }

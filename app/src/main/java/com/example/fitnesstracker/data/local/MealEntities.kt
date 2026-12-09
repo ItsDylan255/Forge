@@ -25,12 +25,13 @@ data class Meal(
 )
 
 /**
- * Zutat einer Mahlzeit (Reihenfolge = position). Name und Werte pro 100 g sind ein Snapshot
- * des Lebensmittels beim Hinzufügen, es gibt keinen Verweis auf food_item.
+ * Zutat einer Mahlzeit (Reihenfolge = position). Name und Werte pro 100 g sind eine Kopie des
+ * Lebensmittels. Über [foodItemId] werden sie automatisch angepasst, wenn das Lebensmittel
+ * geändert wird. Wird das Lebensmittel gelöscht, bleibt die Kopie ohne Verweis erhalten.
  */
 @Entity(
     tableName = "meal_ingredient",
-    indices = [Index(value = ["mealId"])]
+    indices = [Index(value = ["mealId"]), Index(value = ["foodItemId"])]
 )
 data class MealIngredient(
     @PrimaryKey(autoGenerate = true) val id: Long = 0L,
@@ -41,7 +42,9 @@ data class MealIngredient(
     val caloriesPer100g: Double,
     val proteinPer100g: Double,
     val carbsPer100g: Double,
-    val fatPer100g: Double
+    val fatPer100g: Double,
+    /** Lebensmittel, aus dem die Zutat stammt (null = gelöscht oder unbekannt). */
+    val foodItemId: Long? = null
 )
 
 @Dao

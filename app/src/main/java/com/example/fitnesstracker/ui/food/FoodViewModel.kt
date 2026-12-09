@@ -1,6 +1,7 @@
 package com.example.fitnesstracker.ui.food
 
 import android.app.Application
+import android.database.sqlite.SQLiteConstraintException
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnesstracker.data.local.DatabaseProvider
@@ -10,6 +11,7 @@ import com.example.fitnesstracker.data.local.FoodPortion
 import com.example.fitnesstracker.domain.food.FoodCalculator
 import com.example.fitnesstracker.domain.food.Macros
 import com.example.fitnesstracker.domain.food.PortionData
+import com.example.fitnesstracker.domain.food.ServingCalculator
 import com.example.fitnesstracker.i18n.tr
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -74,11 +76,18 @@ class FoodViewModel(application: Application) : AndroidViewModel(application) {
                 updatedAt = now
             )
 
-            val savedId = if (old == null) {
-                dao.insertFood(food)
-            } else {
-                dao.updateFood(food)
-                old.id
+            val savedId = try {
+                if (old == null) {
+                    dao.insertFood(food)
+                } else {
+                    // Mahlzeiten mit diesem Lebensmittel als Zutat werden automatisch mit angepasst
+                    dao.updateFoodAndMeals(food)
+                    old.id
+                }
+            } catch (_: SQLiteConstraintException) {
+                // Zweimal schnell auf Speichern: der eindeutige Name würde sonst die App abstürzen lassen
+                onDone(tr("Ein Lebensmittel mit diesem Namen gibt es schon.", "A food with this name already exists."), null)
+                return@launch
             }
 
             if (portions != null) {
@@ -181,17 +190,14 @@ class FoodViewModel(application: Application) : AndroidViewModel(application) {
             )
 
             dao.updateLogEntry(
-                FoodLogEntry(
-                    id = old.id,
-                    foodItemId = old.foodItemId,
-                    foodName = old.foodName,
+                old.copy(
                     grams = newGrams,
                     calories = macros.kcal,
                     protein = macros.protein,
                     carbs = macros.carbs,
                     fat = macros.fat,
-                    dateEpochDay = old.dateEpochDay,
-                    createdAt = old.createdAt,
+                    // "2 × Scheibe" wird mitgerechnet statt verloren zu gehen
+                    servingNote = ServingCalculator.rescaleNote(old.servingNote, old.grams, newGrams),
                     updatedAt = System.currentTimeMillis()
                 )
             )

@@ -1,5 +1,6 @@
 package com.example.fitnesstracker.ui.gym
 
+import com.example.fitnesstracker.ui.components.rememberTodayEpochDay
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.foundation.layout.size
@@ -185,7 +186,7 @@ private fun GymHome(
     val sets by viewModel.sets.collectAsStateWithLifecycle()
     val active by viewModel.activeSession.collectAsStateWithLifecycle()
 
-    val todayEpochDay = LocalDate.now().toEpochDay()
+    val todayEpochDay = rememberTodayEpochDay()
 
     // Verlauf und Fortschritt zählen nur beendete Einheiten
     val finished = sessions.filter { it.endedAt != null }

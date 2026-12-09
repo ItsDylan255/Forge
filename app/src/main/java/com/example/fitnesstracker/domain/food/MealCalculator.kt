@@ -4,7 +4,9 @@ package com.example.fitnesstracker.domain.food
 data class MealIngredientData(
     val name: String,
     val grams: Double,
-    val per100g: Macros
+    val per100g: Macros,
+    /** Lebensmittel, aus dem die Zutat stammt. Darüber wird die Mahlzeit automatisch angepasst. */
+    val foodItemId: Long? = null
 )
 
 /** Rechenlogik für Mahlzeiten aus mehreren Zutaten. */

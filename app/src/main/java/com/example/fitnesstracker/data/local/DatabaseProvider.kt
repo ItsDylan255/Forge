@@ -499,7 +499,45 @@ private val MIGRATION_17_18 = object : Migration(17, 18) {
     }
 }
 
+// Neu: Zutaten merken sich ihr Lebensmittel, damit Mahlzeiten Änderungen automatisch übernehmen.
+// Bestehende Zutaten werden über den Namen zugeordnet und gleich auf die aktuellen Werte gebracht.
+internal val MIGRATION_18_19 = object : Migration(18, 19) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `meal_ingredient` ADD COLUMN `foodItemId` INTEGER")
+        db.execSQL(
+            """
+            UPDATE `meal_ingredient` SET `foodItemId` = (
+                SELECT f.`id` FROM `food_item` f
+                WHERE f.`name` = `meal_ingredient`.`name` COLLATE NOCASE LIMIT 1
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            UPDATE `meal_ingredient` SET
+                `name` = (SELECT f.`name` FROM `food_item` f WHERE f.`id` = `meal_ingredient`.`foodItemId`),
+                `caloriesPer100g` = (SELECT f.`caloriesPer100g` FROM `food_item` f WHERE f.`id` = `meal_ingredient`.`foodItemId`),
+                `proteinPer100g` = (SELECT f.`proteinPer100g` FROM `food_item` f WHERE f.`id` = `meal_ingredient`.`foodItemId`),
+                `carbsPer100g` = (SELECT f.`carbsPer100g` FROM `food_item` f WHERE f.`id` = `meal_ingredient`.`foodItemId`),
+                `fatPer100g` = (SELECT f.`fatPer100g` FROM `food_item` f WHERE f.`id` = `meal_ingredient`.`foodItemId`)
+            WHERE `foodItemId` IS NOT NULL
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_meal_ingredient_foodItemId` ON `meal_ingredient` (`foodItemId`)")
+    }
+}
+
+/** Alle Migrationen in Reihenfolge (auch für Tests und die Backup-Wiederherstellung). */
+internal val ALL_MIGRATIONS = arrayOf(
+    MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7,
+    MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13,
+    MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19
+)
+
 object DatabaseProvider {
+
+    /** Aktuelle Datenbank-Version (muss zu @Database in AppDatabase passen). */
+    const val VERSION = 19
 
     @Volatile
     private var INSTANCE: AppDatabase? = null
@@ -511,11 +549,19 @@ object DatabaseProvider {
                 AppDatabase::class.java,
                 "fitness_tracker_database"
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18)
+                .addMigrations(*ALL_MIGRATIONS)
                 .build()
                 .also { database ->
                     INSTANCE = database
                 }
+        }
+    }
+
+    /** Schließt die Datenbank, z. B. bevor ein Backup sie ersetzt. */
+    fun close() {
+        synchronized(this) {
+            INSTANCE?.close()
+            INSTANCE = null
         }
     }
 }

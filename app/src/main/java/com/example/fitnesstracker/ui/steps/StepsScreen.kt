@@ -1,5 +1,6 @@
 package com.example.fitnesstracker.ui.steps
 
+import com.example.fitnesstracker.ui.components.rememberTodayEpochDay
 import com.example.fitnesstracker.i18n.tr
 import com.example.fitnesstracker.ui.chart.chartPan
 import com.example.fitnesstracker.domain.chart.ChartWindow
@@ -78,7 +79,7 @@ fun StepsScreen(
     val entries by viewModel.entries.collectAsStateWithLifecycle()
     val goal by viewModel.stepGoal.collectAsStateWithLifecycle()
 
-    val todayEpochDay = LocalDate.now().toEpochDay()
+    val todayEpochDay = rememberTodayEpochDay()
 
     // ---------- Berechtigung ----------
     var hasPermission by remember { mutableStateOf(hasActivityRecognition(context)) }

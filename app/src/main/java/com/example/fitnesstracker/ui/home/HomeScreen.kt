@@ -1,5 +1,6 @@
 package com.example.fitnesstracker.ui.home
 
+import com.example.fitnesstracker.ui.components.rememberTodayEpochDay
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -112,7 +113,7 @@ fun HomeScreen(
     val photoPrefs = remember { PhotoReminderPreferences(context) }
     val activePlanId by ActivePlanPreferences.flow(context).collectAsStateWithLifecycle()
 
-    val today = LocalDate.now().toEpochDay()
+    val today = rememberTodayEpochDay()
 
     // ---------- Schritte ----------
     val stepsToday = stepEntries.firstOrNull { it.dateEpochDay == today }?.steps ?: 0
@@ -144,7 +145,7 @@ fun HomeScreen(
     // ---------- Training ----------
     val next = NextTrainingCalculator.compute(activePlanId, routines, plans, routineItems, exercises, sessions)
 
-    val dateText = LocalDate.now().format(DateTimeFormatter.ofPattern(tr("EEEE, d. MMMM", "EEEE, MMMM d"), L10n.locale))
+    val dateText = LocalDate.ofEpochDay(today).format(DateTimeFormatter.ofPattern(tr("EEEE, d. MMMM", "EEEE, MMMM d"), L10n.locale))
 
     Column(
         modifier = Modifier

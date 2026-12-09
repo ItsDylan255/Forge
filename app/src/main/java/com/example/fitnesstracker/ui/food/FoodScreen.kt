@@ -1,5 +1,6 @@
 package com.example.fitnesstracker.ui.food
 
+import com.example.fitnesstracker.ui.components.rememberTodayEpochDay
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,10 +59,17 @@ fun FoodScreen(
     val calorieTarget by calorieViewModel.target.collectAsStateWithLifecycle()
     val meals by mealViewModel.meals.collectAsStateWithLifecycle()
 
-    val today = LocalDate.now().toEpochDay()
+    val today = rememberTodayEpochDay()
 
     // ---------- UI-Zustand ----------
     var selectedDay by rememberSaveable { mutableStateOf(today) }
+
+    // Um Mitternacht: stand der Tag auf "Heute", springt er auf den neuen Tag mit
+    var lastToday by rememberSaveable { mutableStateOf(today) }
+    if (lastToday != today) {
+        if (selectedDay == lastToday) selectedDay = today
+        lastToday = today
+    }
 
     // Seiten: main, add, food:<id>, meal:<id>, history und day:<Tag>
     var page by rememberSaveable { mutableStateOf(PAGE_MAIN) }

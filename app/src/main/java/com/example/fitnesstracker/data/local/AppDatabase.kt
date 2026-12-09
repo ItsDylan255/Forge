@@ -24,8 +24,8 @@ import androidx.room.RoomDatabase
         ProgressPhoto::class,
         BodyMeasurement::class
     ],
-    version = 18,
-    exportSchema = false
+    version = DatabaseProvider.VERSION,
+    exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
 

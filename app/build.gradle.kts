@@ -35,6 +35,14 @@ android {
     buildFeatures {
         compose = true
     }
+    // Room-Schemas liegen im Repo, damit Migrationen getestet werden können
+    sourceSets {
+        getByName("androidTest").assets.directories.add("$projectDir/schemas")
+    }
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {
@@ -56,6 +64,9 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+    androidTestImplementation("androidx.room:room-testing:2.8.5")
+    // room-testing braucht mindestens 1.8.1 (sonst AbstractMethodError beim Lesen der Schemas)
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1")
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation("androidx.navigation:navigation-compose:2.9.6")
     implementation("androidx.navigation:navigation-compose:2.8.5")
@@ -64,6 +75,9 @@ dependencies {
 
     // Schritte im Hintergrund zählen (alle ca. 15 Minuten)
     implementation("androidx.work:work-runtime-ktx:2.10.0")
+
+    // Automatisches Backup in einen vom Nutzer gewählten Ordner
+    implementation("androidx.documentfile:documentfile:1.1.0")
 
     // Verbindung zur Uhr (Bluetooth über die Wearable Data Layer)
     implementation(libs.play.services.wearable)
