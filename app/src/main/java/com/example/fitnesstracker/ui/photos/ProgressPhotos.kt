@@ -12,6 +12,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,8 +24,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.AlertDialog
@@ -36,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -93,11 +97,15 @@ internal fun dueText(due: PhotoDue): String = when {
     else -> tr("Nächstes Foto: ${photoDate(due.dueEpochDay)}", "Next photo: ${photoDate(due.dueEpochDay)}")
 }
 
+/** So viele Bilder lassen sich in der Galerie auf einmal auswählen. */
+private const val MAX_PICK = 10
+
 /** Leicht rote Fläche für einen überfälligen Termin. */
 internal val OverdueBackground = Color(0xFF3A2224)
 
 /**
- * Inhalt des Fotos-Tabs im Gym: Foto aufnehmen oder aus der Galerie wählen, darunter alle Fotos.
+ * Inhalt des Fotos-Tabs im Gym: Foto aufnehmen oder aus der Galerie wählen (auch mehrere), darunter
+ * eine Kachel pro Tag.
  * Ohne Gewicht von heute wird vor dem Foto danach gefragt, damit jedes Foto ein Gewicht hat.
  */
 @Composable
@@ -115,15 +123,15 @@ internal fun PhotosTab(viewModel: PhotoViewModel, onOpen: (Long) -> Unit) {
     val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
         val file = cameraFile?.let(::File)
         if (success && file != null) {
-            viewModel.addPhoto(Uri.fromFile(file)) { file.delete() }
+            viewModel.addPhotos(listOf(Uri.fromFile(file))) { file.delete() }
         } else {
             file?.delete()
         }
         cameraFile = null
     }
 
-    val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        uri?.let { viewModel.addPhoto(it) }
+    val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PICK)) { uris ->
+        viewModel.addPhotos(uris)
     }
 
     fun launch(source: String) {
@@ -160,7 +168,7 @@ internal fun PhotosTab(viewModel: PhotoViewModel, onOpen: (Long) -> Unit) {
 
     if (saving) {
         Spacer(Modifier.height(8.dp))
-        EmptyHint(tr("Foto wird gespeichert …", "Saving photo …"))
+        EmptyHint(tr("Wird gespeichert …", "Saving …"))
     }
 
     viewModel.due(photos.maxOfOrNull { it.dateEpochDay })?.let { due ->
@@ -185,10 +193,12 @@ internal fun PhotosTab(viewModel: PhotoViewModel, onOpen: (Long) -> Unit) {
     } else {
         GroupLabel(tr("Deine Fotos", "Your photos"))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            photos.chunked(3).forEach { row ->
+            // Neuester Tag zuerst; auf der Kachel ist das erste Foto des Tages zu sehen
+            photos.groupBy { it.dateEpochDay }.values.toList().chunked(3).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { photo ->
-                        PhotoTile(photo = photo, modifier = Modifier.weight(1f), onClick = { onOpen(photo.id) })
+                    row.forEach { dayPhotos ->
+                        val photo = dayPhotos.last()
+                        PhotoTile(photo = photo, count = dayPhotos.size, modifier = Modifier.weight(1f), onClick = { onOpen(photo.id) })
                     }
                     repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
@@ -218,7 +228,7 @@ internal fun PhotosTab(viewModel: PhotoViewModel, onOpen: (Long) -> Unit) {
 }
 
 @Composable
-private fun PhotoTile(photo: ProgressPhoto, modifier: Modifier, onClick: () -> Unit) {
+private fun PhotoTile(photo: ProgressPhoto, count: Int, modifier: Modifier, onClick: () -> Unit) {
     val context = LocalContext.current
     val bitmap = rememberPhotoBitmap(PhotoStorage.file(context, photo.fileName), maxSide = 480)
     val shape = RoundedCornerShape(12.dp)
@@ -233,6 +243,18 @@ private fun PhotoTile(photo: ProgressPhoto, modifier: Modifier, onClick: () -> U
     ) {
         bitmap?.let {
             Image(bitmap = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        }
+        if (count > 1) {
+            Text(
+                text = tr("$count Fotos", "$count photos"),
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(6.dp)
+                    .background(Color(0xB3000000), RoundedCornerShape(8.dp))
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+            )
         }
         Column(
             modifier = Modifier
@@ -249,28 +271,89 @@ private fun PhotoTile(photo: ProgressPhoto, modifier: Modifier, onClick: () -> U
     }
 }
 
-/** Ein Foto groß, mit den Werten vom Tag der Aufnahme und dem Vergleich zum vorherigen und ersten Foto. */
+/** Alle Fotos eines Tages als kleine Vorschau zum Auswählen, am Ende ein Feld zum Hinzufügen. */
+@Composable
+private fun DayPhotoStrip(
+    photos: List<ProgressPhoto>,
+    selectedId: Long,
+    addEnabled: Boolean,
+    onSelect: (Long) -> Unit,
+    onAdd: () -> Unit
+) {
+    val context = LocalContext.current
+    val shape = RoundedCornerShape(10.dp)
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        photos.forEachIndexed { index, photo ->
+            val selected = photo.id == selectedId
+            val bitmap = rememberPhotoBitmap(PhotoStorage.file(context, photo.fileName), maxSide = 480)
+            Box(
+                modifier = Modifier
+                    .width(60.dp)
+                    .aspectRatio(3f / 4f)
+                    .clip(shape)
+                    .background(ForgeColors.Card)
+                    .border(if (selected) 2.dp else 1.dp, if (selected) ForgeColors.Blue else ForgeColors.Outline, shape)
+                    .clickable { onSelect(photo.id) }
+            ) {
+                bitmap?.let {
+                    Image(
+                        bitmap = it,
+                        contentDescription = tr("Foto ${index + 1} von ${photos.size}", "Photo ${index + 1} of ${photos.size}"),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
+        }
+        Box(
+            modifier = Modifier
+                .width(60.dp)
+                .aspectRatio(3f / 4f)
+                .clip(shape)
+                .background(ForgeColors.Card)
+                .border(1.dp, ForgeColors.Outline, shape)
+                .clickable(enabled = addEnabled, onClick = onAdd),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Filled.Add,
+                contentDescription = tr("Fotos zu diesem Tag hinzufügen", "Add photos to this day"),
+                tint = if (addEnabled) ForgeColors.Blue else ForgeColors.SecondaryText
+            )
+        }
+    }
+}
+
+/** Ein Foto groß, darunter die übrigen Fotos des Tages und die Werte vom Tag der Aufnahme. */
 @Composable
 internal fun PhotoDetailScreen(
     viewModel: PhotoViewModel,
     photoId: Long,
     onBack: () -> Unit,
+    onSelect: (photoId: Long) -> Unit,
     onOpenHistory: (metricKey: String) -> Unit = {}
 ) {
     val context = LocalContext.current
     val photos by viewModel.photos.collectAsStateWithLifecycle()
+    val saving by viewModel.saving.collectAsStateWithLifecycle()
+    val error by viewModel.error.collectAsStateWithLifecycle()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
     val photo = photos.firstOrNull { it.id == photoId }
+    val addLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PICK)) { uris ->
+        // Frisch nachsehen: nach einem Neustart der App ist die Liste hier evtl. noch nicht geladen
+        viewModel.addPhotosToDayOf(photoId, uris)
+    }
     if (photo == null) {
         GymPage { GymHeader(title = tr("Foto", "Photo"), onBack = onBack) }
         return
     }
 
-    // Liste ist neueste zuerst: das vorherige Foto steht dahinter, das erste ganz am Ende
-    val index = photos.indexOf(photo)
-    val previous = photos.getOrNull(index + 1)
-    val first = photos.lastOrNull()?.takeIf { it.id != photo.id }
+    // In der Reihenfolge, in der sie hinzugefügt wurden
+    val dayPhotos = photos.filter { it.dateEpochDay == photo.dateEpochDay }.reversed()
 
     GymPage {
         GymHeader(title = photoDate(photo.dateEpochDay), onBack = onBack)
@@ -296,6 +379,19 @@ internal fun PhotoDetailScreen(
             }
         }
 
+        Spacer(Modifier.height(12.dp))
+        DayPhotoStrip(
+            photos = dayPhotos,
+            selectedId = photo.id,
+            addEnabled = !saving,
+            onSelect = onSelect,
+            onAdd = { addLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+        )
+        if (saving) {
+            Spacer(Modifier.height(8.dp))
+            EmptyHint(tr("Wird gespeichert …", "Saving …"))
+        }
+
         GroupLabel(tr("Werte an diesem Tag", "Stats on this day"))
         BodyStatsCard(viewModel = viewModel, day = photo.dateEpochDay, onOpenHistory = onOpenHistory)
         Spacer(Modifier.height(16.dp))
@@ -312,10 +408,21 @@ internal fun PhotoDetailScreen(
             confirmLabel = tr("Löschen", "Delete"),
             onConfirm = {
                 confirmDelete = false
+                // Gibt es an dem Tag noch andere Fotos, dort bleiben
+                val position = dayPhotos.indexOf(photo)
+                val next = dayPhotos.getOrNull(position + 1) ?: dayPhotos.getOrNull(position - 1)
                 viewModel.delete(photo)
-                onBack()
+                if (next != null) onSelect(next.id) else onBack()
             },
             onDismiss = { confirmDelete = false }
+        )
+    }
+
+    error?.let { message ->
+        ForgeAlertDialog(
+            onDismissRequest = viewModel::clearError,
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = viewModel::clearError) { Text("OK") } }
         )
     }
 }
@@ -392,15 +499,18 @@ private val thumbnailCache = object : LruCache<String, ImageBitmap>(24 * 1024) {
 /** Lädt ein gespeichertes Foto im Hintergrund, verkleinert auf etwa [maxSide] Pixel. */
 @Composable
 internal fun rememberPhotoBitmap(file: File, maxSide: Int): ImageBitmap? {
-    val key = "${file.name}@$maxSide"
+    val cacheKey = "${file.name}@$maxSide"
     val cacheable = maxSide <= 600
-    val state = produceState(initialValue = if (cacheable) thumbnailCache.get(key) else null, key) {
-        if (value == null) {
-            value = withContext(Dispatchers.IO) { decode(file, maxSide) }
-                ?.also { if (cacheable) thumbnailCache.put(key, it) }
+    // key: bei einem anderen Foto neu laden, statt das Bild des vorherigen zu behalten
+    return key(cacheKey) {
+        val state = produceState(initialValue = if (cacheable) thumbnailCache.get(cacheKey) else null) {
+            if (value == null) {
+                value = withContext(Dispatchers.IO) { decode(file, maxSide) }
+                    ?.also { if (cacheable) thumbnailCache.put(cacheKey, it) }
+            }
         }
+        state.value
     }
-    return state.value
 }
 
 private fun decode(file: File, maxSide: Int): ImageBitmap? {

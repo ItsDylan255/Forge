@@ -42,6 +42,7 @@
 </p>
 
 - **Exercise library** with muscle groups and three exercise types: reps, time (e.g. plank) and assisted (e.g. assisted dips)
+- **Countdown for timed exercises:** counts down from your set time and signals at the end, even with the screen locked; a stopwatch is there too
 - **Routines** with planned sets, rep ranges, rest times, unilateral exercises and supersets
 - **Training plans** that group routines (e.g. *Upper A*, *Lower A*, *Upper B* and *Lower B* belong to *Upper / Lower*), in your own order
 - **Plan progress:** current week, completed rounds, your last workout and how many of the plan's routines you've done this week
@@ -61,7 +62,8 @@
   <img src="docs/screenshots/settings-photos.png" width="200" alt="Photo reminder settings">
 </p>
 
-- **Camera or gallery:** take a photo right away or pick one you already have, in the Gym tab under **Photos**
+- **Camera or gallery:** take a photo right away or pick one or more you already have, in the Gym tab under **Photos**
+- **Several photos per day:** photos are grouped by day, and you can add more to any day later
 - **Your stats are saved with every photo:** date and weight, plus goal weight, workouts (total and last 30 days), average steps and calories over the last 7 days, and your calorie target
 - **Weight first:** if you haven't logged your weight today, Forge asks for it before the photo, so every photo has a weight
 - **Compare:** open a photo to see it full size with its stats and how much your weight changed since the previous and the first photo

@@ -20,6 +20,7 @@ import com.example.fitnesstracker.domain.gym.SetSide
 import com.example.fitnesstracker.i18n.tr
 import com.example.fitnesstracker.service.LiveSync
 import com.example.fitnesstracker.service.RestTimer
+import com.example.fitnesstracker.service.ExerciseCountdown
 import com.example.fitnesstracker.service.RestTimerStore
 import com.example.fitnesstracker.wear.WearBridge
 import java.time.LocalDate
@@ -426,6 +427,7 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     fun finishSession(sessionId: Long, onDone: () -> Unit) {
         viewModelScope.launch {
             RestTimerStore.skip()
+            ExerciseCountdown.stop()
 
             val session = dao.getSession(sessionId)
             if (session != null && session.endedAt == null) {
@@ -440,6 +442,7 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     fun discardSession(sessionId: Long, onDone: () -> Unit) {
         viewModelScope.launch {
             RestTimerStore.skip()
+            ExerciseCountdown.stop()
             dao.deleteSession(sessionId)
             onDone()
         }
@@ -448,6 +451,7 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteSession(sessionId: Long) {
         viewModelScope.launch {
             RestTimerStore.skip()
+            ExerciseCountdown.stop()
             dao.deleteSession(sessionId)
         }
     }

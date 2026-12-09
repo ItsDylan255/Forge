@@ -7,6 +7,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -64,6 +66,7 @@ import com.example.fitnesstracker.domain.gym.WorkoutSlot
 import com.example.fitnesstracker.domain.gym.toData
 import com.example.fitnesstracker.i18n.L10n
 import com.example.fitnesstracker.i18n.tr
+import com.example.fitnesstracker.service.ExerciseCountdown
 import com.example.fitnesstracker.service.RestTimer
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -557,14 +560,29 @@ private fun ExerciseBlock(
     // Stoppuhr für Zeitübungen: 0 = aus, sonst Startzeit in Millisekunden
     var stopwatchStart by rememberSaveable(exerciseId) { mutableStateOf(0L) }
     var tick by remember { mutableStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(stopwatchStart) {
-        while (stopwatchStart != 0L) {
+    // Countdown für Zeitübungen: läuft unabhängig von diesem Bildschirm weiter
+    val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val exerciseTimer by ExerciseCountdown.timer.collectAsStateWithLifecycle()
+    val countdown = exerciseTimer?.takeIf { it.exerciseId == exerciseId }
+    LaunchedEffect(stopwatchStart, countdown) {
+        while (stopwatchStart != 0L || countdown != null) {
             tick = System.currentTimeMillis()
             delay(250)
         }
     }
 
+    /** Vorzeitig beendet: die gehaltenen Sekunden landen im Eingabefeld. */
+    fun stopCountdown() {
+        val running = ExerciseCountdown.timer.value?.takeIf { it.exerciseId == exerciseId } ?: return
+        repsInput = running.heldSeconds(System.currentTimeMillis()).toString()
+        error = null
+        ExerciseCountdown.stop()
+    }
+
     fun addSet(side: SetSide, restSeconds: Int) {
+        stopCountdown()
         val weightResult = if (kind == ExerciseKind.REPS) {
             GymInputParser.parseWeight(weightInput)
         } else {
@@ -765,7 +783,7 @@ private fun ExerciseBlock(
                                 onValueChange = { repsInput = it; error = null },
                                 onStep = { up -> repsInput = stepCount(repsInput, up, if (kind == ExerciseKind.TIME) 5 else 1); error = null },
                                 decimal = false,
-                                enabled = !restActive,
+                                enabled = !restActive && countdown == null,
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -773,16 +791,22 @@ private fun ExerciseBlock(
                         if (kind == ExerciseKind.TIME) {
                             Spacer(modifier = Modifier.height(8.dp))
 
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                OutlinedButton(
-                                    onClick = {
-                                        if (stopwatchStart == 0L) {
-                                            stopwatchStart = System.currentTimeMillis()
-                                            tick = stopwatchStart
-                                        } else {
+                            val running = countdown
+                            if (running != null) {
+                                val remaining = running.remainingMillis(tick)
+                                CountdownPanel(
+                                    // Aufrunden, damit zuerst z. B. 02:00 zu sehen ist
+                                    time = GymFormat.timer((remaining + 999L) / 1000L * 1000L),
+                                    fraction = remaining.toFloat() / running.totalMillis,
+                                    onStop = { stopCountdown() }
+                                )
+                            } else if (stopwatchStart != 0L) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    OutlinedButton(
+                                        onClick = {
                                             // Stopp: die gehaltenen Sekunden landen im Eingabefeld
                                             val seconds = ((System.currentTimeMillis() - stopwatchStart) / 1000L)
                                                 .toInt()
@@ -790,19 +814,52 @@ private fun ExerciseBlock(
                                             repsInput = seconds.toString()
                                             stopwatchStart = 0L
                                             error = null
-                                        }
-                                    },
-                                    enabled = !restActive,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Text(if (stopwatchStart == 0L) tr("Stoppuhr starten", "Start stopwatch") else tr("Stoppen", "Stop"))
-                                }
-
-                                if (stopwatchStart != 0L) {
+                                        },
+                                        enabled = !restActive,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text(tr("Stoppen", "Stop"))
+                                    }
                                     Text(
                                         text = GymFormat.timer(tick - stopwatchStart),
                                         style = MaterialTheme.typography.titleLarge
                                     )
+                                }
+                            } else {
+                                // Countdown zählt die eingetragenen Sekunden herunter, die Stoppuhr zählt hoch
+                                val seconds = (GymInputParser.parseSeconds(repsInput) as? GymParseResult.Valid)?.value
+                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            when (val result = GymInputParser.parseSeconds(repsInput)) {
+                                                is GymParseResult.Valid -> {
+                                                    error = null
+                                                    // Tastatur schließen, sonst verdeckt sie den Countdown
+                                                    focusManager.clearFocus()
+                                                    keyboard?.hide()
+                                                    tick = System.currentTimeMillis()
+                                                    ExerciseCountdown.start(context, exerciseId, result.value)
+                                                }
+                                                is GymParseResult.Invalid -> error = result.message
+                                            }
+                                        },
+                                        enabled = !restActive,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text(
+                                            "Countdown" + (seconds?.let { " " + GymFormat.timer(it * 1000L) } ?: ""),
+                                            maxLines = 1
+                                        )
+                                    }
+                                    TextButton(
+                                        onClick = {
+                                            stopwatchStart = System.currentTimeMillis()
+                                            tick = stopwatchStart
+                                        },
+                                        enabled = !restActive
+                                    ) {
+                                        Text(tr("Stoppuhr", "Stopwatch"))
+                                    }
                                 }
                             }
                         }
@@ -865,6 +922,38 @@ private fun ExerciseBlock(
                     color = muted
                 )
             }
+        }
+    }
+}
+
+/** Laufender Countdown einer Zeitübung: Restzeit groß, Balken und Stopp. */
+@Composable
+private fun CountdownPanel(time: String, fraction: Float, onStop: () -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = time,
+            fontSize = 48.sp,
+            fontWeight = FontWeight.Bold,
+            color = ForgeColors.Accent,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(ForgeColors.Outline)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                    .background(ForgeColors.Blue)
+            )
+        }
+        OutlinedButton(onClick = onStop, modifier = Modifier.fillMaxWidth()) {
+            Text(tr("Stoppen", "Stop"))
         }
     }
 }

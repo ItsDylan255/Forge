@@ -95,6 +95,7 @@ fun GymScreen(viewModel: GymViewModel, photoViewModel: PhotoViewModel = viewMode
                 viewModel = photoViewModel,
                 photoId = route.removePrefix("photo:").toLongOrNull() ?: 0L,
                 onBack = { route = "home" },
+                onSelect = { id -> route = "photo:$id" },
                 onOpenHistory = { key -> route = "measure:$key:${route.removePrefix("photo:")}" }
             )
 

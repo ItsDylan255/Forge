@@ -24,6 +24,7 @@ import com.example.fitnesstracker.domain.photos.PhotoReminderCalculator
 import com.example.fitnesstracker.domain.photos.PhotoStatsCalculator
 import com.example.fitnesstracker.i18n.tr
 import java.time.LocalDate
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -120,22 +121,54 @@ class PhotoViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Bild übernehmen und mit den Werten von heute speichern. */
-    fun addPhoto(source: Uri, onDone: () -> Unit = {}) {
-        if (_saving.value) return
+    /**
+     * Bilder übernehmen und speichern. Ohne [sameDayAs] mit den Werten von heute, sonst mit Datum und
+     * Werten dieses Fotos. Ist ein Bild nicht lesbar, werden die übrigen trotzdem gespeichert.
+     */
+    fun addPhotos(sources: List<Uri>, sameDayAs: ProgressPhoto? = null, onDone: () -> Unit = {}) {
+        if (sources.isEmpty() || _saving.value) return
         _saving.value = true
         viewModelScope.launch {
             try {
                 val app = getApplication<Application>()
-                val fileName = withContext(Dispatchers.IO) { PhotoStorage.import(app, source) }
-                dao.insert(snapshot(fileName))
-                onDone()
-            } catch (e: Exception) {
-                Log.w(TAG, "Foto konnte nicht gespeichert werden", e)
-                _error.value = tr("Das Bild konnte nicht gespeichert werden.", "The photo couldn't be saved.")
+                var failed = 0
+                for (source in sources) {
+                    try {
+                        val fileName = withContext(Dispatchers.IO) { PhotoStorage.import(app, source) }
+                        dao.insert(
+                            sameDayAs?.copy(id = 0L, fileName = fileName, createdAt = System.currentTimeMillis())
+                                ?: snapshot(fileName)
+                        )
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Foto konnte nicht gespeichert werden", e)
+                        failed++
+                    }
+                }
+                if (failed == 0) {
+                    onDone()
+                } else {
+                    _error.value = if (sources.size == 1) {
+                        tr("Das Bild konnte nicht gespeichert werden.", "The photo couldn't be saved.")
+                    } else {
+                        tr(
+                            "$failed von ${sources.size} Bildern konnten nicht gespeichert werden.",
+                            "$failed of ${sources.size} photos couldn't be saved."
+                        )
+                    }
+                }
             } finally {
                 _saving.value = false
             }
+        }
+    }
+
+    /** Weitere Bilder zum Tag des Fotos [photoId] hinzufügen. */
+    fun addPhotosToDayOf(photoId: Long, sources: List<Uri>) {
+        viewModelScope.launch {
+            val photo = dao.observeAll().first().firstOrNull { it.id == photoId } ?: return@launch
+            addPhotos(sources, sameDayAs = photo)
         }
     }
 
