@@ -63,6 +63,7 @@ import com.example.fitnesstracker.domain.gym.ProgressionHint
 import com.example.fitnesstracker.domain.gym.SetSide
 import com.example.fitnesstracker.domain.gym.WorkoutFlow
 import com.example.fitnesstracker.domain.gym.WorkoutSlot
+import com.example.fitnesstracker.domain.gym.WorkoutSetData
 import com.example.fitnesstracker.domain.gym.toData
 import com.example.fitnesstracker.i18n.L10n
 import com.example.fitnesstracker.i18n.tr
@@ -73,6 +74,7 @@ import java.time.format.DateTimeFormatter
 import com.example.fitnesstracker.domain.gym.GymFormat
 import com.example.fitnesstracker.domain.gym.GymInputParser
 import com.example.fitnesstracker.domain.gym.GymParseResult
+import com.example.fitnesstracker.ui.components.ForgeAlertDialog
 import com.example.fitnesstracker.ui.weight.ForgeCard
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.clickable
@@ -284,7 +286,6 @@ fun WorkoutScreen(
                     // Eigener Zustand pro Übung, damit angefangene Eingaben beim Wechseln bleiben
                     stateHolder.SaveableStateProvider(exerciseId) {
                         val setsOfExercise = sessionSets.filter { it.exerciseId == exerciseId }
-                        val lastSet = allSets.filter { it.exerciseId == exerciseId }.maxByOrNull { it.id }
                         val name = nameById[exerciseId]
                             ?: setsOfExercise.lastOrNull()?.exerciseName
                             ?: tr("Übung", "Exercise")
@@ -293,7 +294,16 @@ fun WorkoutScreen(
 
                         val sessionData = allSessions.map { it.toData() }
                         val setData = allSets.map { it.toData() }
-                        val last = GymCalculator.lastPerformance(exerciseId, current.id, sessionData, setData)
+                        val recent = GymCalculator.recentPerformances(
+                            exerciseId, current.id, sessionData, setData,
+                            routineId = current.routineId,
+                            targets = routineExercises
+                                .filter { it.exerciseId == exerciseId }
+                                .associate { it.routineId to it.repsMin..it.repsMax }
+                        )
+                        val last = recent.firstOrNull()
+                        // Startwerte: aus diesem Training, sonst aus dem letzten mit demselben Ziel
+                        val lastSet = setsOfExercise.lastOrNull()?.toData() ?: last?.sets?.lastOrNull()
                         val hint = if (planned != null && last != null) {
                             // Einseitige Übungen haben pro Satz zwei Einträge (rechts und links)
                             val setsPerRound = if (planned.unilateral) 2 else 1
@@ -313,7 +323,7 @@ fun WorkoutScreen(
                             slots = slots.filter { it.exerciseId == exerciseId },
                             activeSlot = activeSlot,
                             lastSet = lastSet,
-                            last = last,
+                            recent = recent,
                             hint = hint,
                             restActive = restTimer != null,
                             onAddSet = { weightKg, reps, side, restSeconds ->
@@ -485,6 +495,47 @@ private fun sideLabel(side: SetSide): String = when (side) {
     SetSide.LEFT -> tr(" \u00B7 Links", " · Left")
 }
 
+/** Die letzten Trainings mit dieser Übung, neuestes zuerst: pro Training Datum und alle Sätze. */
+@Composable
+private fun RecentPerformancesDialog(
+    name: String,
+    rangeText: String?,
+    recent: List<LastPerformance>,
+    onDismiss: () -> Unit
+) {
+    ForgeAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(name) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text(
+                    text = tr("Letzte Trainings", "Recent workouts") + (rangeText?.let { " \u00B7 $it" } ?: ""),
+                    style = MaterialTheme.typography.labelMedium
+                )
+                recent.forEach { performance ->
+                    Column {
+                        Text(text = dateText(performance.dateEpochDay), style = MaterialTheme.typography.labelMedium)
+                        // Einseitige Übungen: eine Zeile pro Seite
+                        performance.sets.groupBy { it.side }.forEach { (side, sets) ->
+                            val prefix = when (side) {
+                                SetSide.BOTH -> ""
+                                SetSide.RIGHT -> tr("Rechts: ", "Right: ")
+                                SetSide.LEFT -> tr("Links: ", "Left: ")
+                            }
+                            Text(
+                                text = prefix + sets.joinToString(" \u00B7 ") { GymFormat.setText(it.kind, it.weightKg, it.reps) },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = ForgeColors.Accent
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Schließen", "Close")) } }
+    )
+}
+
 /** Eine Zeile der Satzliste. [done] = schon geloggt, [active] = hier wird gerade eingetragen. */
 private data class SetRow(
     val label: String,
@@ -508,13 +559,15 @@ private fun ExerciseBlock(
     sets: List<GymSet>,
     slots: List<WorkoutSlot>,
     activeSlot: WorkoutSlot?,
-    lastSet: GymSet?,
-    last: LastPerformance?,
+    lastSet: WorkoutSetData?,
+    recent: List<LastPerformance>,
     hint: ProgressionHint,
     restActive: Boolean,
     onAddSet: (weightKg: Double, reps: Int, side: SetSide, restSeconds: Int) -> Unit,
     onDeleteSet: (Long) -> Unit
 ) {
+    val last = recent.firstOrNull()
+    var showRecent by remember { mutableStateOf(false) }
     var weightInput by rememberSaveable(exerciseId) {
         // Zusatzgewicht und Unterstützung sind optional: 0 bleibt leer
         mutableStateOf(
@@ -670,12 +723,13 @@ private fun ExerciseBlock(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // ---------- Letztes Training ----------
+            // ---------- Letztes Training (Antippen öffnet die Liste der letzten Trainings) ----------
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable(enabled = last != null) { showRecent = true }
                     .padding(12.dp)
             ) {
                 if (last != null) {
@@ -705,7 +759,11 @@ private fun ExerciseBlock(
                     }
                 } else {
                     Text(
-                        text = tr("Noch kein Training mit dieser \u00DCbung.", "No workout with this exercise yet."),
+                        text = if (rangeText != null) {
+                            tr("Noch kein Training mit $rangeText bei dieser \u00DCbung.", "No workout with this exercise at $rangeText yet.")
+                        } else {
+                            tr("Noch kein Training mit dieser \u00DCbung.", "No workout with this exercise yet.")
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = muted
                     )
@@ -713,6 +771,10 @@ private fun ExerciseBlock(
             }
 
             Spacer(modifier = Modifier.height(12.dp))
+
+            if (showRecent) {
+                RecentPerformancesDialog(name, rangeText, recent, onDismiss = { showRecent = false })
+            }
 
             // ---------- Sätze ----------
             deleteSetId?.let { id ->

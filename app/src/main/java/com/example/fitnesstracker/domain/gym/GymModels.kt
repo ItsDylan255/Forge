@@ -8,7 +8,9 @@ data class WorkoutSessionData(
     val id: Long,
     val dateEpochDay: Long,
     val startedAt: Long,
-    val endedAt: Long?
+    val endedAt: Long?,
+    /** Routine des Trainings, null bei freien Workouts. */
+    val routineId: Long? = null
 )
 
 /** Room-unabhängige Sicht auf einen Satz. [order] gibt die Reihenfolge des Loggens an. */
@@ -28,7 +30,7 @@ data class WorkoutSetData(
 )
 
 fun GymSession.toData(): WorkoutSessionData =
-    WorkoutSessionData(id = id, dateEpochDay = dateEpochDay, startedAt = startedAt, endedAt = endedAt)
+    WorkoutSessionData(id = id, dateEpochDay = dateEpochDay, startedAt = startedAt, endedAt = endedAt, routineId = routineId)
 
 fun GymSet.toData(): WorkoutSetData =
     WorkoutSetData(

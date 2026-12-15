@@ -60,6 +60,9 @@ enum class ProgressionHint { NONE, REDUCE, INCREASE }
 
 object GymCalculator {
 
+    /** So viele vergangene Trainings zeigt die Liste im Workout. */
+    const val RECENT_PERFORMANCES = 5
+
     fun volume(weightKg: Double, reps: Int): Double = weightKg * reps
 
     /**
@@ -267,24 +270,49 @@ object GymCalculator {
     /**
      * Letztes beendetes Training (ohne [currentSessionId]) mit dieser Übung, sonst null.
      * Laufende Einheiten zählen nicht.
+     *
+     * Steht die Übung mit verschiedenen Wiederholungszielen in mehreren Routinen (z. B. 6 und 8 Wdh.),
+     * zählen nur Trainings derselben Routine [routineId] oder mit demselben Ziel. [targets] enthält
+     * das Ziel dieser Übung je Routine. Gibt es keins davon, folgen Trainings, deren Ziel unbekannt
+     * ist (freies Workout, gelöschte Routine), aber nie eines mit einem anderen Ziel.
+     * Ohne Ziel für [routineId] zählt jedes Training.
      */
     fun lastPerformance(
         exerciseId: Long,
         currentSessionId: Long,
         sessions: List<WorkoutSessionData>,
-        sets: List<WorkoutSetData>
-    ): LastPerformance? {
+        sets: List<WorkoutSetData>,
+        routineId: Long? = null,
+        targets: Map<Long, IntRange> = emptyMap()
+    ): LastPerformance? =
+        recentPerformances(exerciseId, currentSessionId, sessions, sets, routineId, targets, limit = 1).firstOrNull()
+
+    /** Die letzten [limit] Trainings mit dieser Übung, neuestes zuerst. Auswahl wie bei [lastPerformance]. */
+    fun recentPerformances(
+        exerciseId: Long,
+        currentSessionId: Long,
+        sessions: List<WorkoutSessionData>,
+        sets: List<WorkoutSetData>,
+        routineId: Long? = null,
+        targets: Map<Long, IntRange> = emptyMap(),
+        limit: Int = RECENT_PERFORMANCES
+    ): List<LastPerformance> {
+        val setsBySession = sets.filter { it.exerciseId == exerciseId }.groupBy { it.sessionId }
         val finished = sessions
-            .filter { it.endedAt != null && it.id != currentSessionId }
+            .filter { it.endedAt != null && it.id != currentSessionId && it.id in setsBySession }
             .sortedByDescending { it.startedAt }
 
-        for (session in finished) {
-            val own = sets
-                .filter { it.sessionId == session.id && it.exerciseId == exerciseId }
-                .sortedBy { it.order }
-            if (own.isNotEmpty()) return LastPerformance(session.id, session.dateEpochDay, own)
+        val target = targets[routineId]
+        val candidates = if (target == null) {
+            finished
+        } else {
+            finished.filter { targets[it.routineId] == target }
+                .ifEmpty { finished.filter { targets[it.routineId] == null } }
         }
-        return null
+
+        return candidates.take(limit).map { session ->
+            LastPerformance(session.id, session.dateEpochDay, setsBySession.getValue(session.id).sortedBy { it.order })
+        }
     }
 
     /**

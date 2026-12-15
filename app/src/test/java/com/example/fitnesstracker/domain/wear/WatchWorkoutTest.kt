@@ -45,6 +45,20 @@ class WatchWorkoutTest {
         assertEquals("Letztes Mal: 80 kg × 7", s.lastText)
     }
 
+    @Test fun lastPerformanceUsesSameRepTarget() {
+        val sessions = listOf(
+            earlier.copy(routineId = 1),
+            WorkoutSessionData(3, 15, startedAt = 5_000, endedAt = 6_000, routineId = 2),
+            current.copy(routineId = 1)
+        )
+        val sets = listOf(set(1, 1, 100.0, 6, 1), set(3, 1, 80.0, 8, 2))
+        val s = WatchWorkout.state(
+            2, "Push", 10_000, plan, names, kinds, sessions, sets, null,
+            routineId = 1, targets = mapOf(1L to mapOf(1L to 6..6, 2L to 8..8))
+        )
+        assertEquals("Letztes Mal: 100 kg × 6", s.lastText)
+    }
+
     @Test fun movesOnWhenExerciseIsDone() {
         val s = state(listOf(set(2, 1, 80.0, 8, 1), set(2, 1, 80.0, 8, 2)))
         assertEquals("Rudern", s.exerciseName)

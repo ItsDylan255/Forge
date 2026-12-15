@@ -59,7 +59,10 @@ object WatchWorkout {
         kinds: Map<Long, ExerciseKind>,
         sessions: List<WorkoutSessionData>,
         sets: List<WorkoutSetData>,
-        rest: WatchRest?
+        rest: WatchRest?,
+        routineId: Long? = null,
+        /** Wiederholungsziele je Übung und Routine (siehe GymCalculator.lastPerformance). */
+        targets: Map<Long, Map<Long, IntRange>> = emptyMap()
     ): WatchWorkoutState {
         val sessionSets = sets.filter { it.sessionId == sessionId }.sortedBy { it.order }
         val planItems = plan.map {
@@ -121,7 +124,9 @@ object WatchWorkout {
             if (kind == ExerciseKind.TIME) tr("Ziel: $range", "Target: $range") else tr("Ziel: $range Wdh.", "Target: $range reps")
         }
 
-        val last = GymCalculator.lastPerformance(exerciseId, sessionId, sessions, sets)
+        val last = GymCalculator.lastPerformance(
+            exerciseId, sessionId, sessions, sets, routineId, targets[exerciseId].orEmpty()
+        )
         val lastSet = last?.let { performance ->
             val side = slot?.side ?: SetSide.BOTH
             val sameSide = performance.sets.filter { it.side == side }.ifEmpty { performance.sets }

@@ -104,7 +104,11 @@ object LiveSync {
                         kinds = exercises.associate { e -> e.id to ExerciseKind.fromCode(e.kind) },
                         sessions = sessions.map { s -> s.toData() },
                         sets = sets.map { s -> s.toData() },
-                        rest = rest?.let { r -> WatchRest(r.exerciseName, r.endsAtMillis, r.totalMillis) }
+                        rest = rest?.let { r -> WatchRest(r.exerciseName, r.endsAtMillis, r.totalMillis) },
+                        routineId = it.routineId,
+                        targets = routineItems.groupBy { item -> item.exerciseId }.mapValues { (_, items) ->
+                            items.associate { item -> item.routineId to item.repsMin..item.repsMax }
+                        }
                     )
                 }
             }
