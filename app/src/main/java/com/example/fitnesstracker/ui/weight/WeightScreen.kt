@@ -97,7 +97,7 @@ fun WeightScreen(
     // ---------- UI-Zustand ----------
     var selectedTab by rememberSaveable { mutableStateOf(0) } // 0 = Gewicht, 1 = Ziel
     var chartRange by rememberSaveable { mutableStateOf(ChartRange.WEEK) }
-    // Ende des sichtbaren Fensters; null = heute (bzw. letzter Eintrag)
+    // Ende des sichtbaren Fensters; null = Standard (siehe WeightChartData.defaultEnd)
     var chartEnd by rememberSaveable { mutableStateOf<Long?>(null) }
 
     // Zielgewicht bearbeiten
@@ -136,7 +136,10 @@ fun WeightScreen(
     val firstDay = measurements.minOfOrNull { it.dateEpochDay } ?: todayEpochDay
     val lastDay = maxOf(todayEpochDay, measurements.maxOfOrNull { it.dateEpochDay } ?: todayEpochDay)
     val windowSpan = chartRange.days ?: 0
-    val windowEnd = ChartWindow.clampEnd(chartEnd ?: todayEpochDay, windowSpan, firstDay, lastDay)
+    val windowEnd = ChartWindow.clampEnd(
+        chartEnd ?: WeightChartData.defaultEnd(measurements, chartRange, todayEpochDay),
+        windowSpan, firstDay, lastDay
+    )
     val chartSlice = WeightChartData.sliceFor(measurements, chartRange, windowEnd)
 
     val goalProgress = goal?.let { currentGoal ->

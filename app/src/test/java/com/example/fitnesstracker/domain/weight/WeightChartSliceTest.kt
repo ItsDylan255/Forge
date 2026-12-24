@@ -26,6 +26,13 @@ class WeightChartSliceTest {
         assertEquals(listOf(60L, 80L), slice.line.map { it.dateEpochDay })
     }
 
+    @Test fun defaultEndFallsBackToLastEntry() {
+        assertEquals(107L, WeightChartData.defaultEnd(data, ChartRange.WEEK, 107))
+        assertEquals(100L, WeightChartData.defaultEnd(data, ChartRange.WEEK, 108))
+        assertEquals(108L, WeightChartData.defaultEnd(data, ChartRange.MONTH, 108))
+        assertEquals(108L, WeightChartData.defaultEnd(emptyList(), ChartRange.WEEK, 108))
+    }
+
     @Test fun allSpansFirstToLastEntry() {
         val slice = WeightChartData.sliceFor(data, ChartRange.ALL, 0)!!
         assertEquals(5, slice.visible.size)

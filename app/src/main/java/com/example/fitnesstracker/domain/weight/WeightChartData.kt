@@ -47,6 +47,16 @@ object WeightChartData {
         points.size >= MIN_POINTS
 
     /**
+     * Ende des Fensters beim Öffnen: heute. Liegt im Zeitraum bis heute keine Messung, endet es
+     * am letzten Eintrag, damit die Ansicht nie leer ist, solange es Messungen gibt.
+     */
+    fun defaultEnd(measurements: List<WeightMeasurement>, range: ChartRange, today: Long): Long {
+        val last = measurements.maxOfOrNull { it.dateEpochDay } ?: return today
+        val days = range.days ?: return today
+        return if (last < today - days) last else today
+    }
+
+    /**
      * Fenster des Zeitraums mit dem Ende [endDay] (statt heute). Bei „Gesamt“ reicht es vom ersten
      * bis zum letzten Eintrag. Ohne Messungen null.
      */
