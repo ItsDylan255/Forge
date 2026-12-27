@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Wunsch von außen (Startseite, Benachrichtigung), im Gym-Tab direkt die Fotos zu öffnen. */
+/** Wunsch von außen (Startseite, Benachrichtigung), im Fotos-Tab die Übersicht zu öffnen. */
 object PhotoNavigation {
 
     private val _requested = MutableStateFlow(false)

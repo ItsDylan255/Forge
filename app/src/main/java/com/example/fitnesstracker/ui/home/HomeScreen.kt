@@ -341,7 +341,7 @@ private fun PhotoDueCard(due: PhotoDue, onClick: () -> Unit) {
                         due.isOverdue -> tr("Fällig seit ${photoDate(due.dueEpochDay)} · Tippe, um es jetzt zu machen.",
                             "Due since ${photoDate(due.dueEpochDay)} · Tap to take it now.")
                         due.isToday -> tr("Tippe, um es jetzt zu machen.", "Tap to take it now.")
-                        else -> tr("Im Gym-Tab unter „Fotos“.", "In the Gym tab under “Photos”.")
+                        else -> tr("Im Tab „Fotos“.", "In the “Photos” tab.")
                     },
                     color = Muted,
                     fontSize = 12.sp

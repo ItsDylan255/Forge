@@ -104,7 +104,7 @@ private const val MAX_PICK = 10
 internal val OverdueBackground = Color(0xFF3A2224)
 
 /**
- * Inhalt des Fotos-Tabs im Gym: Foto aufnehmen oder aus der Galerie wählen (auch mehrere), darunter
+ * Inhalt des Fotos-Tabs: Foto aufnehmen oder aus der Galerie wählen (auch mehrere), darunter
  * eine Kachel pro Tag.
  * Ohne Gewicht von heute wird vor dem Foto danach gefragt, damit jedes Foto ein Gewicht hat.
  */

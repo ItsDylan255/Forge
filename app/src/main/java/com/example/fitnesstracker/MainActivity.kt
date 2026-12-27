@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MonitorWeight
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -67,6 +68,8 @@ import java.time.LocalDate
 import com.example.fitnesstracker.service.LiveSync
 import com.example.fitnesstracker.service.PhotoReminderScheduler
 import com.example.fitnesstracker.ui.photos.PhotoNavigation
+import com.example.fitnesstracker.ui.photos.PhotoViewModel
+import com.example.fitnesstracker.ui.photos.PhotosScreen
 import com.example.fitnesstracker.service.StepTracking
 import com.example.fitnesstracker.service.WeightReminderScheduler
 import com.example.fitnesstracker.ui.food.FoodScreen
@@ -98,7 +101,8 @@ private val destinations: List<AppDestination>
         AppDestination("gym", "Gym", Icons.Filled.FitnessCenter),
         AppDestination("food", tr("Essen", "Food"), Icons.Filled.Restaurant),
         AppDestination("steps", tr("Schritte", "Steps"), Icons.AutoMirrored.Filled.DirectionsWalk),
-        AppDestination("weight", tr("Gewicht", "Weight"), Icons.Filled.MonitorWeight)
+        AppDestination("weight", tr("Gewicht", "Weight"), Icons.Filled.MonitorWeight),
+        AppDestination("photos", tr("Fotos", "Photos"), Icons.Filled.PhotoCamera)
     )
 
 class MainActivity : ComponentActivity() {
@@ -159,7 +163,7 @@ class MainActivity : ComponentActivity() {
     companion object {
         const val EXTRA_OPEN_ROUTE = "open_route"
 
-        /** Öffnet den Gym-Tab direkt bei den Fortschrittsfotos. */
+        /** Öffnet den Fotos-Tab mit der Übersicht. */
         const val ROUTE_PHOTOS = "gym_photos"
     }
 }
@@ -177,7 +181,7 @@ fun FitnessTrackerApp(
     val navigateTo: (String) -> Unit = { requested ->
         val route = if (requested == MainActivity.ROUTE_PHOTOS) {
             PhotoNavigation.request()
-            "gym"
+            "photos"
         } else {
             requested
         }
@@ -265,13 +269,21 @@ fun FitnessTrackerApp(
                     viewModel = weightViewModel
                 )
             }
+
+            composable("photos") {
+                val photoViewModel: PhotoViewModel = viewModel()
+
+                PhotosScreen(
+                    viewModel = photoViewModel
+                )
+            }
         }
     }
 }
 
 /**
  * Schwebende Navigationsleiste: der aktive Tab als heller Pill mit Symbol und Namen,
- * die anderen nur als Symbol.
+ * die anderen nur als Symbol. Sie teilen sich den übrigen Platz, damit alle Tabs auf jedes Handy passen.
  */
 @Composable
 private fun FloatingNavBar(currentRoute: String?, onSelect: (String) -> Unit) {
@@ -287,7 +299,6 @@ private fun FloatingNavBar(currentRoute: String?, onSelect: (String) -> Unit) {
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             destinations.forEach { destination ->
@@ -295,14 +306,15 @@ private fun FloatingNavBar(currentRoute: String?, onSelect: (String) -> Unit) {
                 val shape = RoundedCornerShape(24.dp)
                 Row(
                     modifier = Modifier
+                        .then(if (selected) Modifier else Modifier.weight(1f))
                         .height(48.dp)
                         .clip(shape)
                         .background(if (selected) AccentColor else Color.Transparent)
                         .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(destination.route) })
                         .animateContentSize()
-                        .padding(horizontal = if (selected) 16.dp else 13.dp),
+                        .padding(horizontal = if (selected) 16.dp else 0.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
                 ) {
                     Icon(
                         imageVector = destination.icon,

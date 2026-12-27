@@ -65,7 +65,7 @@ class PhotoReminderWorker(
                 if (overdue) tr("Fortschrittsfoto überfällig", "Progress photo overdue")
                 else tr("Zeit für dein Fortschrittsfoto", "Time for your progress photo")
             )
-            .setContentText(tr("Mach ein Foto im Gym-Tab unter „Fotos“.", "Take one in the Gym tab under “Photos”."))
+            .setContentText(tr("Mach ein Foto im Tab „Fotos“.", "Take one in the “Photos” tab."))
             .setContentIntent(open)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
