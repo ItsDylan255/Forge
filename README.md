@@ -41,6 +41,7 @@
   <img src="docs/screenshots/exercise.png" width="200" alt="Exercise details with personal best, estimated 1RM and chart">
 </p>
 
+- **680 exercises in 3D**: tap “How to” on an exercise to see the movement, the working muscles and common mistakes. Turn it, slow it down, search and filter by muscle group (3D view: Android 12 or newer). Models and player: [talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises) and [gym3d](https://github.com/devteamdrew/gym3d), both MIT
 - **Exercise library** with muscle groups and three exercise types: reps, time (e.g. plank) and assisted (e.g. assisted dips)
 - **Countdown for timed exercises:** counts down from your set time and signals at the end, even with the screen locked; a stopwatch is there too
 - **Routines** with planned sets, rep ranges, rest times, unilateral exercises and supersets
@@ -62,7 +63,7 @@
   <img src="docs/screenshots/settings-photos.png" width="200" alt="Photo reminder settings">
 </p>
 
-- **Camera or gallery:** take a photo right away or pick one or more you already have, in the Gym tab under **Photos**
+- **Camera or gallery:** take a photo right away or pick one or more you already have, in the **Photos** tab
 - **Several photos per day:** photos are grouped by day, and you can add more to any day later
 - **Your stats are saved with every photo:** date and weight, plus goal weight, workouts (total and last 30 days), average steps and calories over the last 7 days, and your calorie target
 - **Weight first:** if you haven't logged your weight today, Forge asks for it before the photo, so every photo has a weight

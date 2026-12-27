@@ -46,6 +46,8 @@ ksp {
 }
 
 dependencies {
+    // 3D-Player für die Ausführung der Übungen (ab Android 12)
+    implementation(project(":exercise-player"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

@@ -100,6 +100,7 @@ fun WorkoutScreen(
 ) {
     val session by viewModel.activeSession.collectAsStateWithLifecycle()
     val sessionsLoaded by viewModel.sessionsLoaded.collectAsStateWithLifecycle()
+    val dataLoaded by viewModel.workoutDataLoaded.collectAsStateWithLifecycle()
     val exercises by viewModel.exercises.collectAsStateWithLifecycle()
     val routineExercises by viewModel.routineExercises.collectAsStateWithLifecycle()
     val allSets by viewModel.sets.collectAsStateWithLifecycle()
@@ -159,6 +160,7 @@ fun WorkoutScreen(
         }
         return
     }
+    if (!dataLoaded) return
 
     val sessionSets = allSets.filter { it.sessionId == current.id }.sortedBy { it.id }
     val plan = routineExercises
@@ -317,6 +319,7 @@ fun WorkoutScreen(
                         ExerciseBlock(
                             exerciseId = exerciseId,
                             name = name,
+                            catalogId = exercises.firstOrNull { it.id == exerciseId }?.catalogId,
                             planned = planned,
                             kind = kind,
                             sets = setsOfExercise,
@@ -554,6 +557,7 @@ private data class SetRow(
 private fun ExerciseBlock(
     exerciseId: Long,
     name: String,
+    catalogId: String?,
     planned: GymRoutineExercise?,
     kind: ExerciseKind,
     sets: List<GymSet>,
@@ -709,7 +713,14 @@ private fun ExerciseBlock(
 
     ForgeCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = name, style = MaterialTheme.typography.titleLarge)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                ExecutionButton(name, catalogId)
+            }
 
             if (planned != null) {
                 Text(

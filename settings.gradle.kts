@@ -25,3 +25,4 @@ dependencyResolutionManagement {
 rootProject.name = "FitnessTracker"
 include(":app")
 include(":wear")
+include(":exercise-player")

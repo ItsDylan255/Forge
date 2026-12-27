@@ -27,6 +27,8 @@ import java.time.LocalDate
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -100,6 +102,19 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     val sets = dao.observeSets().stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList()
     )
+
+    /**
+     * false, bis Übungen, Routinen und alte Sätze da sind. Ohne sie würde das Training
+     * leere Felder statt der Werte vom letzten Mal vorschlagen.
+     */
+    val workoutDataLoaded = combine(
+        combine(exercises, routineExercises, sets) { a, b, c -> Triple(a.size, b.size, c.size) },
+        combine(dao.observeExercises(), dao.observeRoutineExercises(), dao.observeSets()) { a, b, c ->
+            Triple(a.size, b.size, c.size)
+        }
+    ) { shown, stored -> shown == stored }
+        .filter { it }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     /** Die gerade laufende Einheit (endedAt == null), sonst null. */
     val activeSession = sessions

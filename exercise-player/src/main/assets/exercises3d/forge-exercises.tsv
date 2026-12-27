@@ -1,0 +1,680 @@
+bodyweight-squat	Bodyweight Squat	Beine	0
+barbell-squat	Barbell Squat	Beine	0
+pause-squat	Pause Squat	Beine	0
+front-squat	Front Squat	Beine	0
+barbell-banded-back-squat	Barbell Banded Back Squat	Beine	0
+barbell-box-squats	Barbell Box Squats	Beine	0
+bodyweight-box-squat	Bodyweight Box Squat	Beine	0
+barbell-hack-squat	Barbell Hack Squat	Beine	0
+barbell-thruster	Barbell Thruster	Ganzkörper	0
+belt-squat	Belt Squat	Beine	0
+bodyweight-squat-to-stand	Bodyweight Squat to Stand	Beine	0
+dumbbell-squat	Dumbbell Squat	Beine	0
+dumbbell-sumo-squat	Dumbbell Sumo Squat	Beine	0
+dumbbell-front-squat	Dumbbell Front Squat	Beine	0
+dumbbell-front-squat-tempo	Dumbbell Front Squat (Tempo)	Beine	0
+heel-elevated-dumbbell-front-squat	Heel Elevated Dumbbell Front Squat	Beine	0
+dumbbell-goblet-squat	Dumbbell Goblet Squat	Beine	0
+kettlebell-goblet-squat	Kettlebell Goblet Squat	Beine	0
+goblet-squat-prying-hold	Goblet Squat Prying Hold	Beine	1
+prying-goblet-squat	Prying Goblet Squat	Beine	0
+dumbbell-overhead-squat	Dumbbell Overhead Squat	Beine	0
+kettlebell-thruster	Kettlebell Thruster	Ganzkörper	0
+dumbbell-thruster	Dumbbell Thruster	Ganzkörper	0
+band-squat	Band Squat	Beine	0
+zercher-squat	Zercher Squat	Beine	0
+smith-machine-squat	Smith Machine Squat	Beine	0
+smith-machine-front-squat	Smith Machine Front Squat	Beine	0
+squat-to-calf-raise	Squat to Calf Raise	Beine	0
+wall-sit	Wall Sit	Beine	1
+alternating-barbell-forward-lunges	Alternating Barbell Forward Lunges	Beine	0
+forward-lunge	Forward Lunge	Beine	0
+dumbbell-alternating-forward-lunge	Dumbbell Alternating Forward Lunge	Beine	0
+dumbbell-goblet-forward-lunge	Dumbbell Goblet Forward Lunge	Beine	0
+plate-forward-lunge	Plate Forward Lunge	Beine	0
+barbell-reverse-lunge	Barbell Reverse Lunge	Beine	0
+bodyweight-reverse-lunge	Bodyweight Reverse Lunge	Beine	0
+bodyweight-alternating-reverse-lunges	Bodyweight Alternating Reverse Lunges	Beine	0
+dumbbell-reverse-lunge	Dumbbell Reverse Lunge	Beine	0
+dumbbell-goblet-reverse-lunge	Dumbbell Goblet Reverse Lunge	Beine	0
+bodyweight-deficit-reverse-lunge	Bodyweight Deficit Reverse Lunge	Beine	0
+dumbbell-goblet-alternating-curtsy-lunge	Dumbbell Goblet Alternating Curtsy Lunge	Beine	0
+kettlebell-alternating-curtsy-lunge	Kettlebell Alternating Curtsy Lunge	Beine	0
+walking-lunge	Walking Lunge	Beine	0
+barbell-walking-lunge	Barbell Walking Lunge	Beine	0
+dumbbell-walking-lunges	Dumbbell Walking Lunges	Beine	0
+kettlebell-walking-lunges	Kettlebell Walking Lunges	Beine	0
+walking-lunge-with-twist	Walking Lunge with Twist	Beine	0
+barbell-split-squat	Barbell Split Squat	Beine	0
+dumbbell-goblet-split-squat	Dumbbell Goblet Split Squat	Beine	0
+split-squat-isometric-hold	Split Squat Isometric Hold	Beine	1
+front-foot-elevated-split-squat	Front-Foot-Elevated Split Squat	Beine	0
+barbell-bulgarian-split-squat	Barbell Bulgarian Split Squat	Beine	0
+bulgarian-split-squat	Bulgarian Split Squat	Beine	0
+dumbbell-bulgarian-split-squat	Dumbbell Bulgarian Split Squat	Beine	0
+dumbbell-goblet-bulgarian-split-squat	Dumbbell Goblet Bulgarian Split Squat	Beine	0
+kettlebell-assisted-bulgarian-split-squat	Kettlebell Assisted Bulgarian Split Squat	Beine	0
+smith-machine-bulgarian-split-squat	Smith Machine Bulgarian Split Squat	Beine	0
+bodyweight-step-up	Bodyweight Step-Up	Beine	0
+dumbbell-step-up-low	Dumbbell Step-Up (Low)	Beine	0
+dumbbell-step-up-high	Dumbbell Step-Up High	Beine	0
+step-up-with-knee-drive	Step-Up with Knee Drive	Beine	0
+barbell-step-up-knee-drive	Barbell Step Up Knee Drive	Beine	0
+barbell-front-rack-step-up-knee-drive	Barbell Front Rack Step Up Knee Drive	Beine	0
+pistol-squat	Pistol Squat	Beine	0
+assisted-pistol-squat	Assisted Pistol Squat	Beine	0
+single-leg-barbell-squat-low-box	Single-Leg Barbell Squat (Low Box)	Beine	0
+single-leg-step-down	Single-Leg Step-Down	Beine	0
+bodyweight-alternating-lateral-lunge	Bodyweight Alternating Lateral Lunge	Beine	0
+dumbbell-lateral-lunge	Dumbbell Lateral Lunge	Beine	0
+cossack-squat	Cossack Squat	Beine	0
+dumbbell-cossack-squat	Dumbbell Cossack Squat	Beine	0
+machine-leg-press	Machine Leg Press	Beine	0
+machine-45-degree-single-leg-press	Machine 45 Degree Single Leg Press	Beine	0
+machine-horizontal-leg-press	Machine Horizontal Leg Press	Beine	0
+single-leg-press	Single-Leg Press	Beine	0
+calf-press	Calf Press	Beine	0
+machine-hack-squat	Machine Hack Squat	Beine	0
+reverse-hack-squat	Reverse Hack Squat	Beine	0
+pendulum-squat-v-squat	Pendulum Squat / V-Squat	Beine	0
+sissy-squat	Sissy Squat	Beine	0
+machine-goblet-sissy-squat	Machine Goblet Sissy Squat	Beine	0
+machine-leg-extension	Machine Leg Extension	Beine	0
+machine-plate-loaded-leg-extension	Machine Plate Loaded Leg Extension	Beine	0
+seated-leg-curl	Seated Leg Curl	Beine	0
+lying-leg-curl	Lying Leg Curl	Beine	0
+hamstring-curl	Hamstring Curl	Beine	0
+dumbbell-leg-curl	Dumbbell Leg Curl	Beine	0
+band-leg-curl	Band Leg Curl	Beine	0
+cable-single-leg-laying-leg-curl	Cable Single Leg Laying Leg Curl	Beine	0
+nordic-hamstring-curl	Nordic Hamstring Curl	Beine	0
+eccentric-nordic-assisted	Eccentric Nordic Assisted	Beine	0
+towel-slide-leg-curl	Towel Slide Leg Curl	Beine	0
+dumbbell-curl	Dumbbell Curl	Bizeps	0
+barbell-deadlift	Barbell Deadlift	Rücken	0
+barbell-rack-pull	Barbell Rack Pull	Rücken	0
+snatch-grip-deadlift	Snatch-Grip Deadlift	Rücken	0
+deficit-deadlift	Deficit Deadlift	Rücken	0
+sumo-deadlift	Sumo Deadlift	Beine	0
+barbell-romanian-deadlift	Barbell Romanian Deadlift	Beine	0
+barbell-stiff-leg-deadlifts	Barbell Stiff Leg Deadlifts	Beine	0
+hip-hinge-speed-romanian-deadlift	Hip Hinge Speed Romanian Deadlift	Beine	0
+deficit-barbell-romanian-deadlift	Deficit Barbell Romanian Deadlift	Beine	0
+smith-machine-sumo-romanian-deadlift	Smith Machine Sumo Romanian Deadlift	Beine	0
+dumbbell-stiff-leg-deadlift	Dumbbell Stiff Leg Deadlift	Beine	0
+deficit-dumbbell-romanian-deadlift	Deficit Dumbbell Romanian Deadlift	Beine	0
+kettlebell-romanian-deadlift	Kettlebell Romanian Deadlift	Beine	0
+dumbbell-deadlift	Dumbbell Deadlift	Rücken	0
+bodyweight-deadlift	Bodyweight Deadlift	Beine	0
+dumbbell-cross-body-romanian-deadlift	Dumbbell Cross Body Romanian Deadlift	Beine	0
+kickstand-dumbbell-romanian-deadlift	Kickstand Dumbbell Romanian Deadlift	Beine	0
+single-legged-romanian-deadlifts	Single Legged Romanian Deadlifts	Beine	0
+single-leg-dumbbell-romanian-deadlift	Single-Leg Dumbbell Romanian Deadlift	Beine	0
+single-leg-dumbbell-romanian-deadlift-deficit	Single-Leg Dumbbell Romanian Deadlift (Deficit)	Beine	0
+barbell-spinal-jefferson-curl	Barbell Spinal Jefferson Curl	Rücken	0
+bodyweight-spinal-jefferson-curl	Bodyweight Spinal Jefferson Curl	Rücken	0
+dumbbell-spinal-jefferson-curl	Dumbbell Spinal Jefferson Curl	Rücken	0
+kettlebell-spinal-jefferson-curl	Kettlebell Spinal Jefferson Curl	Rücken	0
+good-mornings	Good Mornings	Beine	0
+dumbbell-good-morning	Dumbbell Good Morning	Beine	0
+band-good-morning	Band Good Morning	Beine	0
+band-romanian-deadlift	Band Romanian Deadlift	Beine	0
+hip-hinge-drill	Hip Hinge Drill	Beine	0
+romanian-deadlift-hamstring-sweeps	Romanian Deadlift Hamstring Sweeps	Beine	0
+kettlebell-sumo-deadlift	Kettlebell Sumo Deadlift	Beine	0
+kettlebell-swing	Kettlebell Swing	Beine	0
+trap-bar-deadlift	Trap Bar Deadlift	Rücken	0
+dumbbell-farmer-carry	Dumbbell Farmer Carry	Ganzkörper	1
+kettlebell-farmers-carry	Kettlebell Farmers Carry	Ganzkörper	1
+trap-bar-carry	Trap Bar Carry	Ganzkörper	1
+dumbbell-suitcase-carry	Dumbbell Suitcase Carry	Ganzkörper	1
+kettlebell-suitcase-carry	Kettlebell Suitcase Carry	Ganzkörper	1
+cable-pull-through	Cable Pull Through	Beine	0
+band-pull-through	Band Pull Through	Beine	0
+lever-romanian-deadlift-plate-loaded	Lever Romanian Deadlift Plate Loaded	Beine	0
+glute-bridge	Glute Bridge	Beine	0
+barbell-glute-bridge	Barbell Glute Bridge	Beine	0
+band-glute-bridge	Band Glute Bridge	Beine	0
+frog-pump	Frog Pump	Beine	0
+single-leg-glute-bridge	Single Leg Glute Bridge	Beine	0
+barbell-hip-thrust	Barbell Hip Thrust	Beine	0
+b-stance-hip-thrust	B-Stance Hip Thrust	Beine	0
+single-leg-hip-thrust	Single-Leg Hip Thrust	Beine	0
+dumbbell-single-leg-hip-thrust	Dumbbell Single Leg Hip Thrust	Beine	0
+kettlebell-hip-thrust	Kettlebell Hip Thrust	Beine	0
+dumbbell-heels-elevated-hip-thrust	Dumbbell Heels Elevated Hip Thrust	Beine	0
+dumbbell-figure-four-heels-elevated-hip-thrust	Dumbbell Figure Four Heels Elevated Hip Thrust	Beine	0
+dumbbell-feet-elevated-glute-bridge	Dumbbell Feet Elevated Glute Bridge	Beine	0
+machine-hip-thrust	Machine Hip Thrust	Beine	0
+single-leg-slider-leg-curl	Single-Leg Slider Leg Curl	Beine	0
+stability-ball-leg-curl	Stability Ball Leg Curl	Beine	0
+machine-45-degree-back-extension	Machine 45 Degree Back Extension	Rücken	0
+back-extension	Back Extension	Rücken	0
+b-stance-back-extension	B-stance Back Extension	Beine	0
+dumbbell-back-extension	Dumbbell Back Extension	Rücken	0
+machine-back-extension	Machine Back Extension	Rücken	0
+reverse-hyperextension	Reverse Hyperextension	Beine	0
+roman-chair-45-degree-side-bend	Roman Chair 45 Degree Side Bend	Bauch	0
+supermans	Supermans	Rücken	0
+dumbbell-superman	Dumbbell Superman	Rücken	0
+banded-clamshell	Banded Clamshell	Beine	0
+bodyweight-hip-abduction	Bodyweight Hip Abduction	Beine	0
+band-hip-abduction	Band Hip Abduction	Beine	0
+cable-hip-abduction	Cable Hip Abduction	Beine	0
+standing-cable-hip-abduction	Standing Cable Hip Abduction	Beine	0
+cable-kickback	Cable Kickback	Beine	0
+cable-bench-straight-leg-kickback	Cable Bench Straight Leg Kickback	Beine	0
+glute-kickback-machine	Glute Kickback Machine	Beine	0
+fire-hydrants	Fire Hydrants	Beine	0
+quadruped-bent-knee-hip-extension	Quadruped Bent Knee Hip Extension	Beine	0
+hip-circles	Hip Circles	Beine	0
+machine-hip-abduction	Machine Hip Abduction	Beine	0
+machine-hip-adduction	Machine Hip Adduction	Beine	0
+slider-adductor-slide	Slider Adductor Slide	Beine	0
+banded-monster-walk	Banded Monster Walk	Beine	0
+kettlebell-calf-raise	Kettlebell Calf Raise	Beine	0
+single-leg-standing-calf-raise	Single-Leg Standing Calf Raise	Beine	0
+dumbbell-single-leg-calf-raise	Dumbbell Single Leg Calf Raise	Beine	0
+eccentric-calf-lowers	Eccentric Calf Lowers	Beine	0
+standing-calf-raise-machine	Standing Calf Raise (Machine)	Beine	0
+standing-calf-raise-machine-shrug	Standing Calf Raise Machine Shrug	Rücken	0
+smith-machine-calf-raise	Smith Machine Calf Raise	Beine	0
+bent-knee-soleus-raise	Bent Knee Soleus Raise	Beine	0
+bodyweight-donkey-calf-raise	Bodyweight Donkey Calf Raise	Beine	0
+machine-seated-calf-raise	Machine Seated Calf Raise	Beine	0
+seated-calf-raise	Seated Calf Raise	Beine	0
+tibialis-raise	Tibialis Raise	Beine	0
+dumbbell-tibialis-raise	Dumbbell Tibialis Raise	Beine	0
+banded-eccentric-tibialis-raise	Banded Eccentric Tibialis Raise	Beine	0
+barbell-bench-press	Barbell Bench Press	Brust	0
+wide-grip-barbell-bench-press	Wide-Grip Barbell Bench Press	Brust	0
+barbell-close-grip-bench-press	Barbell Close Grip Bench Press	Trizeps	0
+reverse-grip-barbell-bench-press	Reverse-Grip Barbell Bench Press	Brust	0
+barbell-incline-bench-press	Barbell Incline Bench Press	Brust	0
+barbell-high-incline-bench-press	Barbell High Incline Bench Press	Schultern	0
+decline-barbell-bench-press	Decline Barbell Bench Press	Brust	0
+smith-machine-bench-press	Smith Machine Bench Press	Brust	0
+smith-machine-close-grip-bench-press	Smith Machine Close Grip Bench Press	Trizeps	0
+smith-machine-incline-bench-press	Smith Machine Incline Bench Press	Brust	0
+smith-machine-decline-bench-press	Smith Machine Decline Bench Press	Brust	0
+jm-press	JM Press	Trizeps	0
+barbell-floor-press	Barbell Floor Press	Trizeps	0
+dumbbell-bench-press	Dumbbell Bench Press	Brust	0
+dumbbell-incline-bench-press	Dumbbell Incline Bench Press	Brust	0
+dumbbell-decline-bench-press	Dumbbell Decline Bench Press	Brust	0
+neutral-grip-dumbbell-bench-press	Neutral-Grip Dumbbell Bench Press	Brust	0
+dumbbell-neutral-high-incline-bench-press	Dumbbell Neutral High Incline Bench Press	Schultern	0
+floor-press	Floor Press	Trizeps	0
+dumbbell-single-arm-chest-press	Dumbbell Single Arm Chest Press	Brust	0
+kettlebell-bench-press	Kettlebell Bench Press	Brust	0
+kettlebell-incline-bench-press	Kettlebell Incline Bench Press	Brust	0
+kettlebell-floor-press	Kettlebell Floor Press	Trizeps	0
+dumbbell-chest-fly	Dumbbell Chest Fly	Brust	0
+dumbbell-incline-chest-fly	Dumbbell Incline Chest Fly	Brust	0
+dumbbell-decline-chest-fly	Dumbbell Decline Chest Fly	Brust	0
+incline-dumbbell-fly-with-twist	Incline Dumbbell Fly with Twist	Brust	0
+cable-bench-chest-fly	Cable Bench Chest Fly	Brust	0
+cable-bench-press	Cable Bench Press	Brust	0
+cable-incline-bench-press	Cable Incline Bench Press	Brust	0
+cable-decline-bench-press	Cable Decline Bench Press	Brust	0
+barbell-pullover	Barbell Pullover	Rücken	0
+dumbbell-pullover	Dumbbell Pullover	Rücken	0
+front-raise-and-pullover	Front Raise and Pullover	Rücken	0
+band-pullover	Band Pullover	Rücken	0
+barbell-skullcrusher	Barbell Skullcrusher	Trizeps	0
+ez-bar-skullcrusher	EZ Bar Skullcrusher	Trizeps	0
+dumbbell-skullcrusher	Dumbbell Skullcrusher	Trizeps	0
+dumbbell-decline-skullcrusher	Dumbbell Decline Skullcrusher	Trizeps	0
+tate-press	Tate Press	Trizeps	0
+push-up	Push Up	Brust	0
+wide-push-up	Wide Push-Up	Brust	0
+bodyweight-knee-push-ups	Bodyweight Knee Push Ups	Brust	0
+diamond-push-ups	Diamond Push Ups	Trizeps	0
+incline-push-up	Incline Push Up	Brust	0
+bodyweight-elevated-push-up	Bodyweight Elevated Push Up	Brust	0
+close-grip-incline-push-up	Close Grip Incline Push-Up	Trizeps	0
+wide-incline-push-up	Wide Incline Push-Up	Brust	0
+decline-push-up	Decline Push Up	Brust	0
+stability-ball-feet-elevated-push-up	Stability Ball Feet Elevated Push-Up	Brust	0
+dumbbell-close-grip-push-up	Dumbbell Close Grip Push-Up	Trizeps	0
+plyometric-kettlebell-push-up	Plyometric Kettlebell Push-Up	Brust	0
+reverse-grip-incline-push-up	Reverse Grip Incline Push-Up	Brust	0
+archer-push-up	Archer Push-Up	Brust	0
+push-up-plus	Push-Up Plus	Schultern	0
+plyometric-push-up-test	Plyometric Push-Up Test	Brust	0
+incline-push-up-depth-jump	Incline Push-Up Depth Jump	Brust	0
+pike-push-up	Pike Push-Up	Schultern	0
+parallel-bar-dips	Parallel Bar Dips	Brust	0
+parallel-bar-support-hold	Parallel Bar Support Hold	Trizeps	1
+bench-dips	Bench Dips	Trizeps	0
+machine-dips	Machine Dips	Trizeps	0
+machine-chest-press	Machine Chest Press	Brust	0
+incline-machine-chest-press	Incline Machine Chest Press	Brust	0
+decline-machine-chest-press	Decline Machine Chest Press	Brust	0
+lever-incline-single-arm-chest-press	Lever Incline Single Arm Chest Press	Brust	0
+lever-lying-chest-press-plate-loaded	Lever Lying Chest Press Plate Loaded	Brust	0
+machine-pec-fly	Machine Pec Fly	Brust	0
+reverse-pec-deck	Reverse Pec Deck	Schultern	0
+cable-pec-fly	Cable Pec Fly	Brust	0
+cable-high-to-low-fly	Cable High-to-Low Fly	Brust	0
+cable-low-to-high-fly	Cable Low-to-High Fly	Brust	0
+single-arm-cable-fly	Single-Arm Cable Fly	Brust	0
+cable-chest-press	Cable Chest Press	Brust	0
+cable-standing-single-arm-chest-press	Cable Standing Single Arm Chest Press	Brust	0
+barbell-overhead-press	Barbell Overhead Press	Schultern	0
+seated-barbell-military-press	Seated Barbell Military Press	Schultern	0
+z-press	Z Press	Schultern	0
+smith-machine-seated-overhead-press	Smith Machine Seated Overhead Press	Schultern	0
+behind-the-neck-press	Behind-the-Neck Press	Schultern	0
+bradford-press	Bradford Press	Schultern	0
+standing-dumbbell-overhead-press	Standing Dumbbell Overhead Press	Schultern	0
+dumbbell-seated-overhead-press	Dumbbell Seated Overhead Press	Schultern	0
+standing-neutral-grip-dumbbell-overhead-press	Standing Neutral Grip Dumbbell Overhead Press	Schultern	0
+single-arm-dumbbell-overhead-press	Single-Arm Dumbbell Overhead Press	Schultern	0
+dumbbell-single-arm-neutral-overhead-press	Dumbbell Single Arm Neutral Overhead Press	Schultern	0
+standing-alternating-dumbbell-overhead-press	Standing Alternating Dumbbell Overhead Press	Schultern	0
+two-arm-kettlebell-military-press	Two Arm Kettlebell Military Press	Schultern	0
+kettlebell-seated-overhead-press	Kettlebell Seated Overhead Press	Schultern	0
+single-arm-kettlebell-military-press-to-side	Single Arm Kettlebell Military Press to Side	Schultern	0
+arnold-press	Arnold Press	Schultern	0
+dumbbell-push-press	Dumbbell Push Press	Schultern	0
+kettlebell-push-press	Kettlebell Push Press	Schultern	0
+selectorized-overhead-press-machine	Selectorized Overhead Press Machine	Schultern	0
+machine-plate-loaded-front-military-press	Machine Plate Loaded Front Military Press	Schultern	0
+cable-overhead-press	Cable Overhead Press	Schultern	0
+band-overhead-press	Band Overhead Press	Schultern	0
+dumbbell-lateral-raise	Dumbbell Lateral Raise	Schultern	0
+dumbbell-seated-lateral-raises	Dumbbell Seated Lateral Raises	Schultern	0
+dumbbell-seated-full-lateral-raise	Dumbbell Seated Full Lateral Raise	Schultern	0
+band-lateral-raise	Band Lateral Raise	Schultern	0
+band-single-arm-lateral-raise	Band Single Arm Lateral Raise	Schultern	0
+cable-low-single-arm-lateral-raise	Cable Low Single Arm Lateral Raise	Schultern	0
+leaning-single-arm-dumbbell-lateral-raise	Leaning Single Arm Dumbbell Lateral Raise	Schultern	0
+leaning-cable-lateral-raise	Leaning Cable Lateral Raise	Schultern	0
+machine-lateral-raise	Machine Lateral Raise	Schultern	0
+lying-single-arm-lateral-raise	Lying Single Arm Lateral Raise	Schultern	0
+dumbbell-lying-single-arm-rear-lateral-raise	Dumbbell Lying Single Arm Rear Lateral Raise	Schultern	0
+single-arm-incline-lateral-raise	Single Arm Incline Lateral Raise	Schultern	0
+dumbbell-front-raise	Dumbbell Front Raise	Schultern	0
+barbell-front-raise	Barbell Front Raise	Schultern	0
+kettlebell-front-raise	Kettlebell Front Raise	Schultern	0
+plate-front-raise	Plate Front Raise	Schultern	0
+lateral-raise-to-front-raise	Lateral Raise to Front Raise	Schultern	0
+cable-front-raise	Cable Front Raise	Schultern	0
+dumbbell-incline-front-raise	Dumbbell Incline Front Raise	Schultern	0
+dumbbell-laying-reverse-fly	Dumbbell Laying Reverse Fly	Schultern	0
+dumbbell-rear-delt-fly	Dumbbell Rear Delt Fly	Schultern	0
+dumbbell-seated-rear-delt-fly	Dumbbell Seated Rear Delt Fly	Schultern	0
+cable-crossover-rear-delt-fly	Cable Crossover Rear Delt Fly	Schultern	0
+prone-y-t-raises	Prone Y T Raises	Rücken	0
+anti-gravity-press	Anti Gravity Press	Schultern	0
+barbell-upright-row	Barbell Upright Row	Schultern	0
+ez-bar-upright-row	EZ Bar Upright Row	Schultern	0
+dumbbell-upright-row	Dumbbell Upright Row	Schultern	0
+dumbbell-single-arm-upright-row	Dumbbell Single Arm Upright Row	Schultern	0
+cable-upright-row	Cable Upright Row	Schultern	0
+cable-rope-upright-row	Cable Rope Upright Row	Schultern	0
+cuban-press	Cuban Press	Schultern	0
+barbell-shrug	Barbell Shrug	Rücken	0
+dumbbell-shrug	Dumbbell Shrug	Rücken	0
+kettlebell-shrug	Kettlebell Shrug	Rücken	0
+trap-bar-shrug	Trap Bar Shrug	Rücken	0
+smith-machine-standing-shrugs	Smith Machine Standing Shrugs	Rücken	0
+dumbbell-seated-shrug	Dumbbell Seated Shrug	Rücken	0
+band-shrug	Band Shrug	Rücken	0
+barbell-behind-the-back-30-degree-shrug	Barbell Behind The Back 30 Degree Shrug	Rücken	0
+cable-30-degree-shrug	Cable 30 Degree Shrug	Rücken	0
+band-external-rotation	Band External Rotation	Schultern	0
+cable-external-rotation	Cable External Rotation	Schultern	0
+band-internal-rotation-endurance-test	Band Internal Rotation Endurance Test	Schultern	0
+dumbbell-halo	Dumbbell Halo	Schultern	0
+kettlebell-halo	Kettlebell Halo	Schultern	0
+landmine-press	Landmine Press	Schultern	0
+single-arm-landmine-press	Single-Arm Landmine Press	Schultern	0
+overhead-hold-with-load	Overhead Hold with Load	Schultern	1
+smith-machine-single-arm-shoulder-press-seated-side-on	Smith Machine Single Arm Shoulder Press Seated Side On	Schultern	0
+broomstick-pass-throughs	Broomstick Pass Throughs	Schultern	0
+band-shoulder-dislocates	Band Shoulder Dislocates	Schultern	0
+arm-circles-front-back	Arm Circles Front / Back	Schultern	0
+plate-pinch	Plate Pinch	Unterarme	1
+barbell-curl	Barbell Curl	Bizeps	0
+close-grip-barbell-curl	Close-Grip Barbell Curl	Bizeps	0
+wide-grip-barbell-curl	Wide-Grip Barbell Curl	Bizeps	0
+reverse-grip-barbell-curl	Reverse Grip Barbell Curl	Unterarme	0
+barbell-drag-curl	Barbell Drag Curl	Bizeps	0
+dumbbell-hammer-curl	Dumbbell Hammer Curl	Bizeps	0
+seated-dumbbell-curl	Seated Dumbbell Curl	Bizeps	0
+alternating-hammer-curl	Alternating Hammer Curl	Bizeps	0
+cross-body-hammer-curl	Cross-Body Hammer Curl	Bizeps	0
+dumbbell-standing-single-arm-curl	Dumbbell Standing Single Arm Curl	Bizeps	0
+dumbbell-standing-single-arm-hammer-curl	Dumbbell Standing Single Arm Hammer Curl	Bizeps	0
+zottman-curl	Zottman Curl	Bizeps	0
+kettlebell-curl	Kettlebell Curl	Bizeps	0
+kettlebell-goblet-curl	Kettlebell Goblet Curl	Bizeps	0
+backpack-curls	Backpack Curls	Bizeps	0
+band-curl	Band Curl	Bizeps	0
+cable-bar-curl	Cable Bar Curl	Bizeps	0
+cable-bar-reverse-grip-curl	Cable Bar Reverse Grip Curl	Unterarme	0
+cable-rope-hammer-curl	Cable Rope Hammer Curl	Bizeps	0
+bayesian-curl	Bayesian Curl	Bizeps	0
+dumbbell-incline-curl	Dumbbell Incline Curl	Bizeps	0
+dumbbell-incline-hammer-curl	Dumbbell Incline Hammer Curl	Bizeps	0
+spider-curl	Spider Curl	Bizeps	0
+dumbbell-concentration-curl	Dumbbell Concentration Curl	Bizeps	0
+ez-bar-preacher-curl	EZ Bar Preacher Curl	Bizeps	0
+ez-bar-reverse-preacher-curl	EZ Bar Reverse Preacher Curl	Unterarme	0
+dumbbell-preacher-curl	Dumbbell Preacher Curl	Bizeps	0
+dumbbell-hammer-preacher-curl	Dumbbell Hammer Preacher Curl	Bizeps	0
+machine-preacher-curl	Machine Preacher Curl	Bizeps	0
+dumbbell-single-arm-incline-bench-preacher-curl	Dumbbell Single Arm Incline Bench Preacher Curl	Bizeps	0
+towel-isometric-curls	Towel Isometric Curls	Bizeps	1
+cable-bar-pushdown	Cable Bar Pushdown	Trizeps	0
+reverse-grip-tricep-pushdown	Reverse-Grip Tricep Pushdown	Trizeps	0
+cable-rope-pushdown	Cable Rope Pushdown	Trizeps	0
+machine-cable-v-bar-push-downs	Machine Cable V Bar Push Downs	Trizeps	0
+cable-single-arm-rope-pushdown	Cable Single Arm Rope Pushdown	Trizeps	0
+cross-body-cable-tricep-extension	Cross Body Cable Tricep Extension	Trizeps	0
+cable-rope-overhead-tricep-extension	Cable Rope Overhead Tricep Extension	Trizeps	0
+cable-overhead-straight-bar-extensions	Cable Overhead Straight Bar Extensions	Trizeps	0
+cable-overhead-tricep-press	Cable Overhead Tricep Press	Trizeps	0
+single-arm-overhead-cable-extension	Single-Arm Overhead Cable Extension	Trizeps	0
+single-arm-tricep-extension	Single-Arm Tricep Extension	Trizeps	0
+dumbbell-seated-overhead-tricep-extension	Dumbbell Seated Overhead Tricep Extension	Trizeps	0
+dumbbell-tricep-kickback	Dumbbell Tricep Kickback	Trizeps	0
+band-tricep-kickbacks	Band Tricep Kickbacks	Trizeps	0
+cable-tricep-kickback	Cable Tricep Kickback	Trizeps	0
+machine-tricep-extension	Machine Tricep Extension	Trizeps	0
+barbell-wrist-curl	Barbell Wrist Curl	Unterarme	0
+dumbbell-wrist-curl	Dumbbell Wrist Curl	Unterarme	0
+dumbbell-wrist-extension	Dumbbell Wrist Extension	Unterarme	0
+loaded-wrist-flexor-eccentric	Loaded Wrist Flexor Eccentric	Unterarme	0
+loaded-wrist-extensor-eccentric	Loaded Wrist Extensor Eccentric	Unterarme	0
+cable-wrist-curl	Cable Wrist Curl	Unterarme	0
+controlled-forearm-pronation-supination	Controlled Forearm Pronation Supination	Unterarme	0
+wrist-roller	Wrist Roller	Unterarme	0
+barbell-bent-over-row	Barbell Bent Over Row	Rücken	0
+barbell-bent-over-row-overhand	Barbell Bent Over Row - Overhand	Rücken	0
+underhand-barbell-row	Underhand Barbell Row	Rücken	0
+yates-row	Yates Row	Rücken	0
+barbell-rear-delt-row	Barbell Rear Delt Row	Schultern	0
+smith-machine-bent-over-row	Smith Machine Bent-Over Row	Rücken	0
+pendlay-row	Pendlay Row	Rücken	0
+dumbbell-row-bilateral	Dumbbell Row Bilateral	Rücken	0
+kettlebell-row	Kettlebell Row	Rücken	0
+backpack-row	Backpack Row	Rücken	0
+band-row	Band Row	Rücken	0
+kettlebell-gorilla-row	Kettlebell Gorilla Row	Rücken	0
+dumbbell-single-arm-row	Dumbbell Single Arm Row	Rücken	0
+kettlebell-single-arm-row	Kettlebell Single Arm Row	Rücken	0
+dumbbell-row-unilateral	Dumbbell Row Unilateral	Rücken	0
+kettlebell-row-single	Kettlebell Row (Single)	Rücken	0
+single-arm-landmine-row	Single-Arm Landmine Row	Rücken	0
+meadows-row	Meadows Row	Rücken	0
+landmine-t-bar-rows	Landmine T Bar Rows	Rücken	0
+chest-supported-dumbbell-row	Chest-Supported Dumbbell Row	Rücken	0
+dumbbell-incline-row-elbows-in	Dumbbell Incline Row (Elbows In)	Rücken	0
+chest-supported-t-bar-row	Chest-Supported T-Bar Row	Rücken	0
+machine-plate-loaded-t-bar-row	Machine Plate Loaded T Bar Row	Rücken	0
+seal-row	Seal Row	Rücken	0
+lying-cambered-barbell-row	Lying Cambered Barbell Row	Rücken	0
+inverted-row	Inverted Row	Rücken	0
+towel-doorframe-row	Towel Doorframe Row	Rücken	0
+kettlebell-renegade-rows	Kettlebell Renegade Rows	Rücken	0
+machine-seated-cable-row	Machine Seated Cable Row	Rücken	0
+wide-grip-seated-cable-row	Wide-Grip Seated Cable Row	Rücken	0
+straight-bar-bench-mid-row	Straight Bar Bench Mid Row	Rücken	0
+cable-supinating-row	Cable Supinating Row	Rücken	0
+cable-seated-single-arm-row	Cable Seated Single Arm Row	Rücken	0
+cable-single-arm-underhand-grip-row	Cable Single Arm Underhand Grip Row	Rücken	0
+cable-row-bar-standing-row	Cable Row Bar Standing Row	Rücken	0
+cable-single-arm-neutral-grip-row	Cable Single Arm Neutral Grip Row	Rücken	0
+cable-single-arm-rear-delt-row	Cable Single Arm Rear Delt Row	Schultern	0
+cable-single-arm-high-row-bench-supported	Cable Single Arm High Row Bench Supported	Rücken	0
+hammer-strength-high-row	Hammer Strength High Row	Rücken	0
+hammer-strength-single-arm-high-row	Hammer Strength Single Arm High Row	Rücken	0
+hammer-strength-iso-lateral-row	Hammer Strength Iso-Lateral Row	Rücken	0
+hammer-strength-single-arm-iso-lateral-row	Hammer Strength Single Arm Iso Lateral Row	Rücken	0
+machine-neutral-row	Machine Neutral Row	Rücken	0
+machine-underhand-row	Machine Underhand Row	Rücken	0
+cable-rope-face-pulls	Cable Rope Face Pulls	Schultern	0
+cable-bar-face-pull	Cable Bar Face Pull	Schultern	0
+cable-rope-kneeling-face-pull	Cable Rope Kneeling Face Pull	Schultern	0
+cable-seated-rope-face-pull	Cable Seated Rope Face Pull	Schultern	0
+band-high-face-pull	Band High Face Pull	Schultern	0
+pull-ups	Pull Ups	Rücken	0
+wide-grip-pull-up	Wide-Grip Pull-Up	Rücken	0
+chin-ups	Chin Ups	Rücken	0
+neutral-grip-pull-up	Neutral-Grip Pull-Up	Rücken	0
+weighted-pull-ups	Weighted Pull Ups	Rücken	0
+band-assisted-pull-up	Band Assisted Pull-Up	Rücken	0
+foot-assisted-pull-up	Foot Assisted Pull-Up	Rücken	0
+machine-assisted-pull-up	Machine Assisted Pull Up	Rücken	2
+l-sit-pull-up	L-Sit Pull-Up	Rücken	0
+dead-hang	Dead Hang	Unterarme	1
+scapular-pull-up	Scapular Pull-Up	Rücken	0
+towel-hang	Towel Hang	Unterarme	1
+muscle-up	Muscle Up	Rücken	0
+lat-pulldown	Lat Pulldown	Rücken	0
+wide-grip-lat-pulldown	Wide-Grip Lat Pulldown	Rücken	0
+narrow-pulldown	Narrow Pulldown	Rücken	0
+neutral-grip-lat-pulldown	Neutral-Grip Lat Pulldown	Rücken	0
+single-arm-lat-pulldown	Single-Arm Lat Pulldown	Rücken	0
+band-seated-pulldown	Band Seated Pulldown	Rücken	0
+band-kneeling-pulldown	Band Kneeling Pulldown	Rücken	0
+machine-pulldown	Machine Pulldown	Rücken	0
+lever-lateral-wide-pulldown	Lever Lateral Wide Pulldown	Rücken	0
+machine-lat-pullover	Machine Lat Pullover	Rücken	0
+straight-arm-lat-pulldown	Straight-Arm Lat Pulldown	Rücken	0
+cable-rope-pullover	Cable Rope Pullover	Rücken	0
+crunches	Crunches	Bauch	0
+sit-up	Sit-Up	Bauch	0
+dumbbell-situp	Dumbbell Situp	Bauch	0
+press-sit-up	Press Sit-Up	Bauch	0
+v-up	V-Up	Bauch	0
+hollow-body-hold	Hollow Body Hold	Bauch	1
+lying-straight-leg-raise	Lying Straight Leg Raise	Bauch	0
+reverse-crunch	Reverse Crunch	Bauch	0
+bicycle-crunches	Bicycle Crunches	Bauch	0
+dead-bug	Dead Bug	Bauch	0
+dead-bug-weighted	Dead Bug Weighted	Bauch	0
+dumbbell-russian-twist	Dumbbell Russian Twist	Bauch	0
+bodyweight-russian-twist	Bodyweight Russian Twist	Bauch	0
+decline-crunch	Decline Crunch	Bauch	0
+decline-sit-up	Decline Sit-Up	Bauch	0
+dumbbell-decline-crunch-behind-head	Dumbbell Decline Crunch Behind Head	Bauch	0
+bench-dragon-flag	Bench Dragon Flag	Bauch	0
+kneeling-cable-crunch	Kneeling Cable Crunch	Bauch	0
+machine-crunch	Machine Crunch	Bauch	0
+selectorized-torso-rotation-machine	Selectorized Torso Rotation Machine	Bauch	0
+front-plank-on-elbows	Front Plank on Elbows	Bauch	1
+rkc-plank	RKC Plank	Bauch	1
+body-saw	Body Saw	Bauch	0
+hand-plank	Hand Plank	Bauch	1
+mountain-climber	Mountain Climber	Bauch	0
+bird-dog	Bird Dog	Bauch	0
+bear-crawl	Bear Crawl	Ganzkörper	1
+elbow-side-plank	Elbow Side Plank	Bauch	1
+dumbbell-side-plank	Dumbbell Side Plank	Bauch	1
+side-plank-lateral-raise	Side Plank Lateral Raise	Bauch	0
+copenhagen-plank	Copenhagen Plank	Beine	1
+hanging-knee-raises	Hanging Knee Raises	Bauch	0
+hanging-leg-raise	Hanging Leg Raise	Bauch	0
+toes-to-bar	Toes-to-Bar	Bauch	0
+dip-bar-knee-raise	Dip Bar Knee Raise	Bauch	0
+weighted-parallel-bar-straight-leg-raise	Weighted Parallel Bar Straight Leg Raise	Bauch	0
+l-sit-hold-parallel-bars	L-Sit Hold Parallel Bars	Bauch	1
+captains-chair-knee-raise	Captain's Chair Knee Raise	Bauch	0
+cable-wood-chopper	Cable Wood Chopper	Bauch	0
+standing-high-to-low-cable-chop	Standing High-to-Low Cable Chop	Bauch	0
+cable-standing-low-to-high-wood-chopper	Cable Standing Low To High Wood Chopper	Bauch	0
+band-wood-chopper	Band Wood Chopper	Bauch	0
+pallof-press	Pallof Press	Bauch	0
+cable-pallof-press	Cable Pallof Press	Bauch	0
+dumbbell-side-bend	Dumbbell Side Bend	Bauch	0
+cable-side-bend	Cable Side Bend	Bauch	0
+power-clean-no-overhead-press	Power Clean - no overhead press	Ganzkörper	0
+hang-power-clean	Hang Power Clean	Ganzkörper	0
+hang-clean	Hang Clean	Ganzkörper	0
+barbell-clean-and-press	Barbell Clean And Press	Ganzkörper	0
+barbell-clean-and-jerk	Barbell Clean and Jerk	Ganzkörper	0
+push-jerk	Push Jerk	Ganzkörper	0
+split-jerk	Split Jerk	Ganzkörper	0
+barbell-snatch	Barbell Snatch	Ganzkörper	0
+barbell-power-snatch	Barbell Power Snatch	Ganzkörper	0
+hang-snatch	Hang Snatch	Ganzkörper	0
+barbell-muscle-snatch	Barbell Muscle Snatch	Ganzkörper	0
+snatch-pull	Snatch Pull	Ganzkörper	0
+snatch-grip-high-pull	Snatch-Grip High Pull	Ganzkörper	0
+single-arm-dumbbell-snatch	Single Arm Dumbbell Snatch	Ganzkörper	0
+dumbbell-single-arm-clean-and-press	Dumbbell Single Arm Clean And Press	Ganzkörper	0
+double-kettlebell-clean-and-press	Double Kettlebell Clean and Press	Ganzkörper	0
+burpee	Burpee	Ganzkörper	0
+squat-thrusts	Squat Thrusts	Ganzkörper	0
+devil-press	Devil Press	Ganzkörper	0
+man-maker	Man Maker	Ganzkörper	0
+dumbbell-turkish-get-up	Dumbbell Turkish Get-Up	Ganzkörper	0
+kettlebell-turkish-get-up	Kettlebell Turkish Get-Up	Ganzkörper	0
+dumbbell-windmill	Dumbbell Windmill	Bauch	0
+kettlebell-windmill	Kettlebell Windmill	Bauch	0
+wall-ball	Wall Ball	Ganzkörper	0
+medicine-ball-throw	Medicine Ball Throw	Brust	0
+vertical-jump	Vertical Jump	Beine	0
+jump-squats	Jump Squats	Beine	0
+pogo-hops	Pogo Hops	Beine	0
+tuck-jump	Tuck Jump	Beine	0
+snap-down-landing	Snap Down Landing	Beine	0
+jumping-jack	Jumping Jack	Ganzkörper	0
+jump-rope	Jump Rope	Ganzkörper	1
+box-jump	Box Jump	Beine	0
+broad-jump	Broad Jump	Beine	0
+single-leg-hop	Single Leg Hop	Beine	0
+timed-side-hop-test	Timed Side Hop Test	Beine	1
+skater-bound	Skater Bound	Beine	0
+2-to-1-landing	2-to-1 Landing	Beine	0
+suspension-row	Suspension Row	Rücken	0
+suspension-biceps-curl	Suspension Biceps Curl	Bizeps	0
+suspension-reverse-biceps-curl	Suspension Reverse Biceps Curl	Unterarme	0
+suspension-face-pull	Suspension Face Pull	Schultern	0
+suspension-y-raise	Suspension Y Raise	Schultern	0
+suspension-t-fly	Suspension T Fly	Schultern	0
+suspension-i-raise	Suspension I Raise	Rücken	0
+suspension-w-fly	Suspension W Fly	Schultern	0
+suspension-shoulder-scarecrow	Suspension Shoulder Scarecrow	Schultern	0
+suspension-single-arm-row	Suspension Single Arm Row	Rücken	0
+suspension-single-arm-biceps-curl	Suspension Single Arm Biceps Curl	Bizeps	0
+suspension-power-pull	Suspension Power Pull	Rücken	0
+suspension-inverted-row	Suspension Inverted Row	Rücken	0
+suspension-inverted-biceps-curl	Suspension Inverted Biceps Curl	Bizeps	0
+suspension-squat	Suspension Squat	Beine	0
+suspension-squat-row	Suspension Squat Row	Ganzkörper	0
+suspension-assisted-hip-hinge	Suspension Assisted Hip Hinge	Beine	0
+suspension-assisted-jump-squat	Suspension Assisted Jump Squat	Beine	0
+suspension-assisted-lateral-lunge	Suspension Assisted Lateral Lunge	Beine	0
+suspension-assisted-reverse-lunge	Suspension Assisted Reverse Lunge	Beine	0
+suspension-assisted-single-leg-squat	Suspension Assisted Single Leg Squat	Beine	0
+suspension-assisted-single-leg-hinge	Suspension Assisted Single Leg Hinge	Beine	0
+suspension-crossing-balance-lunge	Suspension Crossing Balance Lunge	Beine	0
+suspension-resisted-rotation	Suspension Resisted Rotation	Bauch	0
+suspension-chest-press	Suspension Chest Press	Brust	0
+suspension-chest-fly	Suspension Chest Fly	Brust	0
+suspension-split-fly	Suspension Split Fly	Brust	0
+suspension-single-leg-chest-press	Suspension Single Leg Chest Press	Brust	0
+suspension-clock-press	Suspension Clock Press	Brust	0
+suspension-standing-triceps-extension	Suspension Standing Triceps Extension	Trizeps	0
+suspension-kneeling-triceps-extension	Suspension Kneeling Triceps Extension	Trizeps	0
+suspension-kneeling-rollout	Suspension Kneeling Rollout	Bauch	0
+suspension-single-arm-chest-press	Suspension Single Arm Chest Press	Brust	0
+suspension-chest-stretch	Suspension Chest Stretch	Brust	1
+suspension-high-plank	Suspension High Plank	Bauch	1
+suspension-feet-elevated-push-up	Suspension Feet Elevated Push-Up	Brust	0
+suspension-knee-tuck	Suspension Knee Tuck	Bauch	0
+suspension-pike	Suspension Pike	Bauch	0
+suspension-atomic-push-up	Suspension Atomic Push-Up	Bauch	0
+suspension-mountain-climber	Suspension Mountain Climber	Bauch	0
+suspension-body-saw	Suspension Body Saw	Bauch	0
+suspension-inverted-shoulder-press	Suspension Inverted Shoulder Press	Schultern	0
+suspension-hamstring-curl	Suspension Hamstring Curl	Beine	0
+suspension-hip-press	Suspension Hip Press	Beine	0
+suspension-hamstring-stretch	Suspension Hamstring Stretch	Beine	1
+suspension-lunge	Suspension Lunge	Beine	0
+suspension-sprinter-start	Suspension Sprinter Start	Beine	0
+suspension-half-kneeling-hip-flexor-stretch	Suspension Half Kneeling Hip Flexor Stretch	Beine	1
+suspension-side-plank	Suspension Side Plank	Bauch	1
+suspension-burpee	Suspension Burpee	Ganzkörper	0
+90-90-hip-switches	90/90 Hip Switches	Beine	0
+pilates-mermaid	Pilates Mermaid	Bauch	0
+knee-flexion-extension-range-of-motion	Knee Flexion Extension Range of Motion	Beine	0
+supine-overhead-shoulder-flexion-test	Supine Overhead Shoulder Flexion Test	Rücken	1
+abdominals-stretch-variation-four	Abdominals Stretch Variation Four	Bauch	1
+thomas-test-hip-extension	Thomas Test Hip Extension	Beine	1
+thoracic-extension-over-foam-roller	Thoracic Extension over Foam Roller	Rücken	0
+open-book-rotation	Open Book Rotation	Bauch	0
+cat-camel	Cat Camel	Bauch	0
+quadruped-thoracic-rotation	Quadruped Thoracic Rotation	Bauch	0
+frog-rock-backs	Frog Rock Backs	Beine	0
+prone-press-up-spinal-extension	Prone Press Up Spinal Extension	Rücken	0
+abdominals-stretch-variation-one	Abdominals Stretch Variation One	Bauch	1
+abdominals-stretch-variation-three	Abdominals Stretch Variation Three	Bauch	1
+abdominals-stretch-variation-two	Abdominals Stretch Variation Two	Bauch	1
+half-kneeling-hip-flexor-rock	Half Kneeling Hip Flexor Rock	Beine	0
+banded-ankle-dorsiflexion-mobilization	Banded Ankle Dorsiflexion Mobilization	Beine	0
+knee-to-wall-ankle-dorsiflexion-test	Knee to Wall Ankle Dorsiflexion Test	Beine	1
+adductor-groin-stretch	Adductor Groin Stretch	Beine	1
+leg-swings-front-to-back	Leg Swings (Front to Back)	Beine	0
+single-leg-balance	Single Leg Balance	Beine	1
+single-leg-balance-reach	Single Leg Balance Reach	Beine	0
+walking-knee-hugs	Walking Knee Hugs	Beine	0
+standing-wall-shoulder-opening-stretch	Standing Wall Shoulder Opening Stretch	Brust	1
+spiderman-stretch	Spiderman Stretch	Beine	1
+worlds-greatest-stretch	World’s Greatest Stretch	Beine	1
+seated-ankle-circles	Seated Ankle Circles	Beine	0
+seated-chin-tuck-neck-retraction	Seated Chin Tuck Neck Retraction	Rücken	0
+seated-lateral-neck-flexion-hold	Seated Lateral Neck Flexion Hold	Rücken	1
+seated-pelvic-tilt-anterior-posterior	Seated Pelvic Tilt Anterior Posterior	Rücken	0
+seated-shoulder-rolls-scapular-retraction	Seated Shoulder Rolls Scapular Retraction	Rücken	0
+seated-thoracic-extension-chest-opener	Seated Thoracic Extension Chest Opener	Rücken	0
+seated-wrist-extensor-stretch	Seated Wrist Extensor Stretch	Unterarme	1
+seated-wrist-flexor-stretch	Seated Wrist Flexor Stretch	Unterarme	1
+seated-hip-rotation-range-test	Seated Hip Rotation Range Test	Beine	0
+neck-curl	Neck Curl	Rücken	0
+neck-extension	Neck Extension	Rücken	0
+heel-and-toe-walks	Heel and Toe Walks	Beine	1
+treadmill-run	Treadmill Run	Ganzkörper	1
+incline-treadmill-walk	Incline Treadmill Walk	Ganzkörper	1
+long-run	Long Run	Ganzkörper	1
+tempo-run	Tempo Run	Ganzkörper	1
+running-intervals	Running Intervals	Ganzkörper	1
+running-cooldown	Running Cooldown	Ganzkörper	1
+hill-climb-repeats	Hill Climb Repeats	Ganzkörper	1
+trail-run	Trail Run	Ganzkörper	1
+high-knees-running	High Knees Running	Ganzkörper	1
+bounds	Bounds	Ganzkörper	1
+hiking	Hiking	Ganzkörper	1
+single-leg-bound	Single Leg Bound	Ganzkörper	1
+lunge-sprint	Lunge Sprint	Ganzkörper	1
+indoor-cycling-spin-bike	Indoor Cycling (Spin Bike)	Ganzkörper	1
+steady-state-ride	Steady State Ride	Ganzkörper	1
+cycling-warmup	Cycling Warmup	Ganzkörper	1
+cycling-cooldown	Cycling Cooldown	Ganzkörper	1
+cycling-intervals	Cycling Intervals	Ganzkörper	1
+cycling-sprint	Cycling Sprint	Ganzkörper	1
+assault-bike	Assault Bike	Ganzkörper	1
+elliptical	Elliptical	Ganzkörper	1
+arc-trainer	Arc Trainer	Ganzkörper	1
+stair-climber	Stair Climber	Ganzkörper	1
+versaclimber	VersaClimber	Ganzkörper	1
+steady-state-rowing-machine	Steady-State Rowing Machine	Ganzkörper	1
+rowing-intervals	Rowing Intervals	Ganzkörper	1
+rowing-sprint	Rowing Sprint	Ganzkörper	1
+ski-erg	Ski Erg	Ganzkörper	1
+battle-ropes	Battle Ropes	Ganzkörper	1
+sled-push-pull	Sled Push/Pull	Ganzkörper	1
+sled-pull	Sled Pull	Ganzkörper	1
+shadow-boxing	Shadow Boxing	Ganzkörper	1
+freestyle-swim	Freestyle Swim	Ganzkörper	1
+swim-sprint-intervals	Swim Sprint Intervals	Ganzkörper	1
+swim-pull-drill	Swim Pull Drill	Ganzkörper	1
+swim-kick-drill	Swim Kick Drill	Ganzkörper	1
+backstroke-swim	Backstroke Swim	Ganzkörper	1
+breaststroke-swim	Breaststroke Swim	Ganzkörper	1
+butterfly-swim	Butterfly Swim	Ganzkörper	1

@@ -527,17 +527,27 @@ internal val MIGRATION_18_19 = object : Migration(18, 19) {
     }
 }
 
+// Neu: Übungen merken sich ihre 3D-Ansicht und ob sie aus dem Katalog stammen.
+// Die Katalog-Übungen selbst trägt danach der ExerciseCatalogSeeder ein.
+internal val MIGRATION_19_20 = object : Migration(19, 20) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `gym_exercise` ADD COLUMN `catalogId` TEXT")
+        db.execSQL("ALTER TABLE `gym_exercise` ADD COLUMN `builtIn` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 /** Alle Migrationen in Reihenfolge (auch für Tests und die Backup-Wiederherstellung). */
 internal val ALL_MIGRATIONS = arrayOf(
     MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7,
     MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13,
-    MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19
+    MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19,
+    MIGRATION_19_20
 )
 
 object DatabaseProvider {
 
     /** Aktuelle Datenbank-Version (muss zu @Database in AppDatabase passen). */
-    const val VERSION = 19
+    const val VERSION = 20
 
     @Volatile
     private var INSTANCE: AppDatabase? = null

@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Der 3D-Player braucht Android 12. Auf älteren Geräten wird er nicht angeboten. -->
+    <uses-sdk tools:overrideLibrary="app.talktofit.exerciseplayer" />
+
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
 
     <!-- Training: Benachrichtigung mit Restzeit, Signal und Vibration am Pausenende -->

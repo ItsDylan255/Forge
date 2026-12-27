@@ -22,6 +22,10 @@ data class GymExercise(
     val muscleGroup: String?,
     /** Art der Übung: 0 = Wiederholungen, 1 = Zeit, 2 = Assistiert. */
     val kind: Int = 0,
+    /** Passende 3D-Ansicht aus dem Katalog. Null = es gibt keine. */
+    val catalogId: String? = null,
+    /** true = kam mit dem Katalog, false = vom Nutzer angelegt. */
+    val builtIn: Boolean = false,
     val createdAt: Long,
     val updatedAt: Long
 )
@@ -141,6 +145,21 @@ abstract class GymDao {
 
     @Update
     abstract suspend fun updateExercise(exercise: GymExercise)
+
+    @Update
+    abstract suspend fun updateExercises(exercises: List<GymExercise>)
+
+    @Query("SELECT COUNT(*) FROM gym_exercise WHERE catalogId IS NOT NULL")
+    abstract suspend fun countCatalogExercises(): Int
+
+    /** Trägt den 3D-Katalog ein und verbindet vorhandene Übungen damit. Beim zweiten Aufruf passiert nichts. */
+    @Transaction
+    open suspend fun addCatalog(catalog: List<CatalogExercise>, now: Long) {
+        if (countCatalogExercises() > 0) return
+        val plan = ExerciseCatalogSeeder.plan(getAllExercises(), catalog, now)
+        updateExercises(plan.updates)
+        insertExercises(plan.inserts)
+    }
 
     @Query("DELETE FROM gym_exercise WHERE id = :id")
     abstract suspend fun deleteExerciseRow(id: Long)

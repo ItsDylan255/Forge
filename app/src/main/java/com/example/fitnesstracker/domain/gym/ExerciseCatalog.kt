@@ -4,11 +4,11 @@ import com.example.fitnesstracker.i18n.L10n
 
 /**
  * Auswahl für die optionale Muskelgruppe einer Übung.
- * Es gibt keine vorgefertigten Übungen mehr: Alle Übungen legt der Nutzer selbst an.
+ * Neben eigenen Übungen gibt es die Übungen aus dem 3D-Katalog (siehe ExerciseCatalogSeeder).
  * Gespeichert wird immer der deutsche Name, angezeigt wird er über [label] in der App-Sprache.
  */
 object MuscleGroups {
-    val all = listOf("Brust", "Rücken", "Beine", "Schultern", "Bizeps", "Trizeps", "Bauch", "Ganzkörper")
+    val all = listOf("Brust", "Rücken", "Beine", "Schultern", "Bizeps", "Trizeps", "Unterarme", "Bauch", "Ganzkörper")
 
     private val english = mapOf(
         "Brust" to "Chest",
@@ -17,6 +17,7 @@ object MuscleGroups {
         "Schultern" to "Shoulders",
         "Bizeps" to "Biceps",
         "Trizeps" to "Triceps",
+        "Unterarme" to "Forearms",
         "Bauch" to "Abs",
         "Ganzkörper" to "Full body"
     )

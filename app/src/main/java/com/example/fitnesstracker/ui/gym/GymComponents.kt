@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.fitnesstracker.data.local.GymExercise
 import com.example.fitnesstracker.domain.gym.ExerciseKind
+import com.example.fitnesstracker.domain.gym.ExerciseSearch
 import com.example.fitnesstracker.domain.gym.GymDefaults
 import com.example.fitnesstracker.domain.gym.GymFormat
 import com.example.fitnesstracker.domain.gym.MuscleGroups
@@ -163,7 +164,7 @@ internal fun ConfirmDialog(
 }
 
 @Composable
-private fun SelectableChip(label: String, selected: Boolean, onClick: () -> Unit) {
+internal fun SelectableChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(8.dp)
     Box(
         modifier = Modifier
@@ -320,8 +321,13 @@ internal fun ExercisePickerDialog(
     var creating by remember { mutableStateOf(false) }
     var createError by remember { mutableStateOf<String?>(null) }
 
-    val filtered = exercises.filter {
-        it.id !in excludeIds && it.name.contains(query.trim(), ignoreCase = true)
+    var group by remember { mutableStateOf<String?>(null) }
+
+    // Eigene Übungen zuerst, danach die aus dem Katalog
+    val filtered = remember(exercises, excludeIds, query, group) {
+        exercises.filter {
+            it.id !in excludeIds && (group == null || it.muscleGroup == group) && ExerciseSearch.matches(it.name, query)
+        }.sortedBy { it.builtIn }
     }
 
     if (creating) {
@@ -359,6 +365,8 @@ internal fun ExercisePickerDialog(
                         singleLine = true
                     )
 
+                    Spacer(modifier = Modifier.height(8.dp))
+                    MuscleChips(selected = group, onSelect = { group = it })
                     Spacer(modifier = Modifier.height(8.dp))
 
                     if (filtered.isEmpty()) {

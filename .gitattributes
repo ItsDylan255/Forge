@@ -1,0 +1,2 @@
+# 3D-Daten unverändert lassen (keine Zeilenenden umwandeln)
+exercise-player/src/main/assets/** -text

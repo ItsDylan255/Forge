@@ -1,18 +1,27 @@
 package com.example.fitnesstracker.ui.gym
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -20,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.fitnesstracker.domain.gym.ExerciseKind
+import com.example.fitnesstracker.domain.gym.ExerciseSearch
 import com.example.fitnesstracker.domain.gym.GymFormat
 import com.example.fitnesstracker.domain.gym.MuscleGroups
 import com.example.fitnesstracker.i18n.tr
@@ -37,49 +47,97 @@ fun ExerciseLibraryScreen(
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
 
-    val grouped = exercises.groupBy { it.muscleGroup ?: tr("Ohne Gruppe", "No group") }
-    val groupOrder = MuscleGroups.all + tr("Ohne Gruppe", "No group")
-    val orderedGroups = grouped.keys.sortedWith(
-        compareBy({ groupOrder.indexOf(it).let { index -> if (index < 0) Int.MAX_VALUE else index } }, { it })
-    )
+    var query by rememberSaveable { mutableStateOf("") }
+    var ownOnly by rememberSaveable { mutableStateOf(false) }
+    var group by rememberSaveable { mutableStateOf<String?>(null) }
 
-    GymPage {
-        GymHeader(title = tr("Übungen", "Exercises"), onBack = onBack)
+    val routineExercises by viewModel.routineExercises.collectAsStateWithLifecycle()
+    val noGroup = tr("Ohne Gruppe", "No group")
+    val sections = remember(exercises, routineExercises, query, ownOnly, group, noGroup) {
+        // „Meine“ = selbst angelegt oder in einer Routine
+        val used = routineExercises.map { it.exerciseId }.toSet()
+        val order = MuscleGroups.all + noGroup
+        exercises
+            .filter {
+                (!ownOnly || !it.builtIn || it.id in used) &&
+                        (group == null || it.muscleGroup == group) &&
+                        ExerciseSearch.matches(it.name, query)
+            }
+            .groupBy { it.muscleGroup ?: noGroup }
+            .toSortedMap(compareBy({ name -> order.indexOf(name).let { if (it < 0) Int.MAX_VALUE else it } }, { it }))
+    }
 
-        Spacer(modifier = Modifier.height(16.dp))
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 32.dp)
+    ) {
+        item(key = "header") {
+            Column {
+                GymHeader(title = tr("Übungen", "Exercises"), onBack = onBack)
 
-        Button(
-            onClick = {
-                error = null
-                creating = true
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) { Text(tr("+ Neue Übung", "+ New exercise")) }
+                Spacer(modifier = Modifier.height(16.dp))
 
-        if (exercises.isEmpty()) {
-            Spacer(modifier = Modifier.height(16.dp))
-            EmptyHint(tr("Noch keine Übungen. Lege deine erste Übung an, danach kannst du sie in Routinen verwenden.", "No exercises yet. Create your first exercise, then you can use it in routines."))
+                Button(
+                    onClick = {
+                        error = null
+                        creating = true
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(tr("+ Neue Übung", "+ New exercise")) }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(tr("Suchen", "Search")) },
+                    singleLine = true
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    SelectableChip(tr("Meine", "Mine"), ownOnly) { ownOnly = !ownOnly }
+                    MuscleGroups.all.forEach { item ->
+                        SelectableChip(MuscleGroups.label(item), group == item) {
+                            group = if (group == item) null else item
+                        }
+                    }
+                }
+
+                if (sections.isEmpty()) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    EmptyHint(tr("Nichts gefunden.", "Nothing found."))
+                }
+            }
         }
 
-        orderedGroups.forEach { group ->
-            GroupLabel(MuscleGroups.label(group))
+        sections.forEach { (section, items) ->
+            item(key = "group-$section") { Column { GroupLabel(MuscleGroups.label(section)) } }
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                grouped.getValue(group).forEach { exercise ->
-                    ForgeCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = {
-                            error = null
-                            editId = exercise.id
-                        }
+            items(items, key = { it.id }) { exercise ->
+                ForgeCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                    onClick = {
+                        error = null
+                        editId = exercise.id
+                    }
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 10.dp, top = 8.dp, bottom = 8.dp)
+                            .heightIn(min = 36.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(text = exercise.name, style = MaterialTheme.typography.bodyMedium)
 
                             // Normale Übungen brauchen keinen Zusatz, nur Zeit und Assistiert
@@ -92,6 +150,7 @@ fun ExerciseLibraryScreen(
                                 )
                             }
                         }
+                        ExecutionButton(exercise.name, exercise.catalogId)
                     }
                 }
             }
